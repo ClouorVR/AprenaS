@@ -499,9 +499,17 @@
               <p id="banDetail" class="hidden text-[11px] font-mono" style="color: var(--danger-text);"></p>
               <div id="banControls" class="flex gap-1.5">
                 <input id="banReason" type="text" class="w-full p-2 input-field text-xs" placeholder="Reason (shown to player)">
-                <select id="banDuration" class="p-2 input-field text-xs shrink-0">
-                  <option value="1">1 hour</option><option value="24">1 day</option><option value="168">7 days</option><option value="720">30 days</option><option value="0" selected>Permanent</option>
+                <select id="banDuration" onchange="syncBanCustom()" aria-label="Ban length" class="p-2 input-field text-xs shrink-0">
+                  <option value="1">1 hour</option><option value="24">1 day</option><option value="168">7 days</option><option value="720">30 days</option><option value="custom">Custom…</option><option value="0" selected>Permanent</option>
                 </select>
+              </div>
+              <div id="banCustom" class="hidden flex gap-1.5">
+                <input id="banAmount" type="number" min="1" step="1" value="3" aria-label="Ban length" class="w-full p-2 input-field text-xs">
+                <select id="banUnit" aria-label="Unit" class="p-2 input-field text-xs shrink-0"><option value="1">hours</option><option value="24" selected>days</option><option value="168">weeks</option></select>
+              </div>
+              <div id="unbanControls" class="hidden flex flex-col gap-1.5">
+                <input id="unbanSss" type="text" autocomplete="off" spellcheck="false" maxlength="16" class="w-full p-2 input-field text-xs font-mono" placeholder="Type their SSS-ID to unban">
+                <input id="unbanReason" type="text" class="w-full p-2 input-field text-xs" placeholder="Why unban? (saved in the audit log)">
               </div>
               <button id="banToggleBtn" onclick="toggleBan()" class="btn-ghost font-bold py-2.5 text-xs" style="color: var(--danger-text);">Ban player</button>
               <button onclick="deletePlayer()" class="btn-ghost font-bold py-2.5 text-xs">Delete player</button>
@@ -1537,6 +1545,7 @@ async function fetchProjectData() {
   ]);
   await addSssIds(pRes.data || []);
   fullPlayerCache = pRes.data || [];
+  fullPlayerCache.forEach((p) => { if (p.is_banned && p.ban_expires_at && new Date(p.ban_expires_at) <= new Date()) p.is_banned = false; });   // ran out
   globalCatalog = cRes.data || [];
   currenciesArray = curRes.data || [];
   rolesArray = roleRes.data || [];
@@ -1802,9 +1811,11 @@ function openPlayerDrawer(pid) {
   loadLedgerForDrawer(p.id);
   const banDetail = document.getElementById("banDetail");
   document.getElementById("banControls").classList.toggle("hidden", !!p.is_banned);
+  document.getElementById("unbanControls").classList.toggle("hidden", !p.is_banned);
+  syncBanCustom();
   if (p.is_banned) {
     banDetail.classList.remove("hidden");
-    banDetail.innerText = `${p.ban_reason ? p.ban_reason + " · " : ""}${p.ban_expires_at ? "until " + new Date(p.ban_expires_at).toLocaleString() : "permanent"}`;
+    banDetail.innerText = `${p.ban_reason ? p.ban_reason + " · " : ""}${p.ban_expires_at ? `until ${new Date(p.ban_expires_at).toLocaleString()} (${banTimeLeft(p.ban_expires_at)} left)` : "permanent"}`;
   } else banDetail.classList.add("hidden");
 }
 
@@ -1891,24 +1902,42 @@ async function changeRole() {
   const { error } = await client.from("players").update({ role }).eq("id", selectedPlayer.id);
   if (!error) { await logAudit("set_role", { player: selectedPlayer.id, role }); fetchProjectData(); showToast("Role updated."); }
 }
+function banTimeLeft(until) {
+  const h = Math.max(0, new Date(until) - Date.now()) / 36e5;
+  return h < 1 ? Math.ceil(h * 60) + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " days";
+}
+function syncBanCustom() {
+  const custom = document.getElementById("banDuration").value === "custom" && !(selectedPlayer && selectedPlayer.is_banned);
+  document.getElementById("banCustom").classList.toggle("hidden", !custom);
+}
 async function toggleBan() {
-  const next = !selectedPlayer.is_banned;
-  let error;
-  if (next) {
-    const reason = document.getElementById("banReason").value.trim();
-    const hours = parseInt(document.getElementById("banDuration").value, 10) || null;
-    ({ error } = await client.rpc("dashboard_ban_player", { p_player_id: selectedPlayer.id, p_reason: reason, p_hours: hours }));
-    if (!error) await logAudit("ban_player", { player: selectedPlayer.id, reason, hours: hours || "permanent" });
-  } else {
-    ({ error } = await client.from("players").update({ is_banned: false, ban_reason: null, ban_expires_at: null, banned_at: null }).eq("id", selectedPlayer.id));
-    if (!error) await logAudit("unban_player", { player: selectedPlayer.id });
-  }
-  if (error) { showToast("Couldn't change ban state.", true); return; }
+  const p = selectedPlayer;
+  if (p.is_banned) return unbanPlayer(p);
+  const reason = document.getElementById("banReason").value.trim();
+  const pick = document.getElementById("banDuration").value;
+  let hours = null;
+  if (pick === "custom") {
+    hours = Number(document.getElementById("banAmount").value) * Number(document.getElementById("banUnit").value);
+    if (!Number.isInteger(hours) || hours < 1 || hours > 87600) { showToast("Pick a ban length from 1 hour to 10 years.", true); return; }
+  } else hours = parseInt(pick, 10) || null;
+  const { error } = await client.rpc("dashboard_ban_player", { p_player_id: p.id, p_reason: reason, p_hours: hours });
+  if (error) { showToast("Couldn't ban this player.", true); return; }
+  await logAudit("ban_player", { player: p.id, reason, hours: hours || "permanent" });
   document.getElementById("banReason").value = "";
-  fetchProjectData(); showToast(next ? "Player banned." : "Player unbanned.");
+  fetchProjectData(); showToast(hours ? `Player banned for ${hours < 48 ? hours + " h" : Math.round(hours / 24) + " days"}.` : "Player banned permanently.");
+}
+// The database checks the SSS-ID and the reason again and writes the audit entry itself.
+async function unbanPlayer(p) {
+  const sss = document.getElementById("unbanSss").value.trim(), reason = document.getElementById("unbanReason").value.trim();
+  if (sss.toUpperCase() !== sssId(p.id)) { showToast("That isn't this player's SSS-ID.", true); return; }
+  if (reason.length < 5) { showToast("Write a short reason for the unban.", true); return; }
+  const { error } = await client.rpc("dashboard_unban_player", { p_player_id: p.id, p_sss_id: sss, p_reason: reason });
+  if (error) { showToast("Couldn't unban this player.", true); return; }
+  document.getElementById("unbanSss").value = document.getElementById("unbanReason").value = "";
+  fetchProjectData(); showToast("Player unbanned.");
 }
 async function deletePlayer() {
-  if (!confirm("Delete this player? This can't be undone.")) return;
+  if (!confirm("Delete this player? This can't be undone." + (selectedPlayer.is_banned ? " Their ban stays and applies again if they come back." : ""))) return;
   const { error } = await client.from("players").delete().eq("id", selectedPlayer.id);
   if (!error) { await logAudit("delete_player", { player: selectedPlayer.id }); closePlayerDrawer(); fetchProjectData(); showToast("Player deleted."); }
 }
