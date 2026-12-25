@@ -10,355 +10,249 @@
 <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   /* ============================================================
-     ClouorVR is an Aprena product, so it wears Aprena's clothes:
-     the same warm paper / ink / brick system as aprena's legal
-     pages, not a separate "dashboard" look.
-
-     Rules this file follows (so later edits stay consistent):
-     - Ink is the logo's own black. Primary buttons are solid ink,
-       never a colored fill.
-     - Brick marks structure and selection: the active nav item,
-       section numbers, focus, links. A brick FILL only ever means
-       "this cannot be undone".
-     - Olive = live / healthy. Ochre (borrowed from the privacy
-       page's "needs confirmation" notes) = warning / draft.
-     - No rounded corners. It's an operations ledger; it should feel
-       printed and exact, not soft. Round shapes are reserved for
-       status dots, where round means "a light that is on".
-     - Newsreader for things you read (titles, numbers you care
-       about), Instrument Sans for things you operate, JetBrains
-       Mono for things you'd copy (IDs, keys, labels, timestamps).
+     AprenaS console: a plain LiveOps admin layout.
+     - Every colour is a variable, so the three themes share all rules.
+     - Blue = something you can press or the page you are on.
+       Green = healthy / a live number. Red = destructive or banned.
+     - Data sits in white cards with a grey header row.
      ============================================================ */
-  :root, [data-theme="dark"] {
-    --bg: #15130f; --panel: #1b1914; --panel-raised: #24211b;
-    --hairline: rgba(224,121,92,0.32); --hairline-soft: #37322a;
-    --text: #efe9dd; --text-dim: #b3ab9c; --text-faint: #8c8475;
-    --accent: #e0795c; --accent-text: #eb957c; --accent-soft: rgba(224,121,92,0.13);
-    --moss: #9bb57a; --moss-text: #b3cb93; --moss-soft: rgba(155,181,122,0.13);
-    --danger: #e0795c; --danger-text: #f0a08a; --danger-soft: rgba(224,121,92,0.13);
-    --warn-bg: #3b3212; --warn-ink: #f3dd8a;
-    --backdrop: rgba(21,19,15,0.86);
-    --logo-filter: invert(1);
-    color-scheme: dark;
+  :root, [data-theme="light"] {
+    --bg: #ffffff; --canvas: #ebebeb; --panel: #ffffff; --panel-raised: #fafafa; --head: #f3f3f3;
+    --hairline: #c8c8c8; --hairline-soft: #dcdcdc;
+    --text: #171717; --text-dim: #4a4a4a; --text-faint: #6b6b6b;
+    --accent: #0078d4; --accent-hover: #0067b8; --accent-text: #0067b8; --accent-soft: #e5f1fb; --on-accent: #ffffff;
+    --moss: #107c10; --moss-text: #107c10; --moss-soft: #e6f3e6;
+    --danger: #c42b1c; --danger-text: #b3261a; --danger-soft: #fdeceA;
+    --warn-bg: #fff4ce; --warn-ink: #6b4e00;
+    --backdrop: rgba(0,0,0,.42); --shadow: 0 1px 3px rgba(0,0,0,.14);
+    --logo-filter: none; color-scheme: light;
   }
-  [data-theme="light"] {
-    --bg: #f5f1ea; --panel: #fbf8f3; --panel-raised: #ece6db;
-    --hairline: rgba(162,56,31,0.28); --hairline-soft: #d6cebf;
-    --text: #16140f; --text-dim: #4a463e; --text-faint: #6e685c;
-    --accent: #a2381f; --accent-text: #8a2d17; --accent-soft: rgba(162,56,31,0.09);
-    --moss: #4d6b2f; --moss-text: #3d5725; --moss-soft: rgba(77,107,47,0.11);
-    --danger: #a2381f; --danger-text: #8a2d17; --danger-soft: rgba(162,56,31,0.09);
-    --warn-bg: #fff4c7; --warn-ink: #5a4600;
-    --backdrop: rgba(245,241,234,0.9);
-    --logo-filter: none;
-    color-scheme: light;
+  [data-theme="dark"] {
+    --bg: #1b1a19; --canvas: #141312; --panel: #242322; --panel-raised: #2b2a29; --head: #2f2e2d;
+    --hairline: #55524f; --hairline-soft: #3d3b39;
+    --text: #f5f4f3; --text-dim: #cfccc9; --text-faint: #a3a09c;
+    --accent: #2b88d8; --accent-hover: #4a9ee6; --accent-text: #7cbcf0; --accent-soft: #173450; --on-accent: #ffffff;
+    --moss: #6ccb6c; --moss-text: #7fd47f; --moss-soft: #1d351d;
+    --danger: #d13f30; --danger-text: #ff9c90; --danger-soft: #45201c;
+    --warn-bg: #433519; --warn-ink: #fde08a;
+    --backdrop: rgba(0,0,0,.6); --shadow: 0 1px 3px rgba(0,0,0,.5);
+    --logo-filter: invert(1); color-scheme: dark;
   }
   [data-theme="superdark"] {
-    --bg: #0b0a08; --panel: #11100d; --panel-raised: #1a1813;
-    --hairline: rgba(224,121,92,0.30); --hairline-soft: #2a2620;
-    --text: #efe9dd; --text-dim: #aaa293; --text-faint: #857d6f;
-    --accent: #e0795c; --accent-text: #eb957c; --accent-soft: rgba(224,121,92,0.11);
-    --moss: #9bb57a; --moss-text: #b3cb93; --moss-soft: rgba(155,181,122,0.11);
-    --danger: #e0795c; --danger-text: #f0a08a; --danger-soft: rgba(224,121,92,0.11);
-    --warn-bg: #2e2710; --warn-ink: #f3dd8a;
-    --backdrop: rgba(11,10,8,0.92);
-    --logo-filter: invert(1);
-    color-scheme: dark;
+    --bg: #000000; --canvas: #000000; --panel: #0e0e0e; --panel-raised: #161616; --head: #1a1a1a;
+    --hairline: #444; --hairline-soft: #2b2b2b;
+    --text: #f5f4f3; --text-dim: #c4c4c4; --text-faint: #999;
+    --accent: #2b88d8; --accent-hover: #4a9ee6; --accent-text: #7cbcf0; --accent-soft: #0f2a42; --on-accent: #ffffff;
+    --moss: #6ccb6c; --moss-text: #7fd47f; --moss-soft: #142814;
+    --danger: #d13f30; --danger-text: #ff9c90; --danger-soft: #351613;
+    --warn-bg: #352a12; --warn-ink: #fde08a;
+    --backdrop: rgba(0,0,0,.72); --shadow: none;
+    --logo-filter: invert(1); color-scheme: dark;
   }
-  :root {
-    --serif: "Newsreader", Georgia, serif;
-    --sans: "Instrument Sans", system-ui, sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, monospace;
-    --r: 6px; --r-lg: 10px;
-  }
+  :root { --sans: "Open Sans", "Segoe UI", system-ui, sans-serif; --mono: "Cascadia Mono", Consolas, ui-monospace, monospace; --r: 4px; }
 
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { font: 400 14px/1.55 var(--sans); background: var(--bg); color: var(--text); transition: background .2s ease, color .2s ease; }
-  .font-display { font-family: var(--serif); font-optical-sizing: auto; letter-spacing: -0.01em; }
-  .font-display.font-bold { font-weight: 500; }
+  body { font: 400 14px/1.5 var(--sans); background: var(--bg); color: var(--text); }
+  .font-display { font-family: var(--sans); }
   .font-mono { font-family: var(--mono); }
   a { color: var(--accent-text); text-underline-offset: 3px; }
-
-  /* Every small uppercase label in the app becomes the same mono
-     "kicker" the privacy page uses, instead of bold tracked Inter. */
-  .uppercase.tracking-widest, .uppercase.tracking-wider { font-family: var(--mono); font-weight: 500 !important; letter-spacing: .12em; }
-
-  /* One corner rule for the whole app, including Tailwind utilities. */
-  .rounded, .rounded-sm, .rounded-md { border-radius: var(--r) !important; } .rounded-lg, .rounded-xl, .rounded-2xl { border-radius: var(--r-lg) !important; }
-  .rounded-full { border-radius: 50%; }
-
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--hairline-soft); }
-
-  /* Tab changes swap content quickly; nothing slides in. */
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
-  .rise, .fade { animation: fadeIn .14s ease-out both; }
-  .skeleton { background: linear-gradient(90deg, var(--panel-raised) 0%, var(--hairline-soft) 50%, var(--panel-raised) 100%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; }
-  @media (prefers-reduced-motion: reduce) { .rise, .fade, .skeleton, .toast { animation: none; } }
-
-  .panel { background: var(--panel); border: 1px solid var(--hairline-soft); }
-  .panel-raised { background: var(--panel-raised); border: 1px solid var(--hairline-soft); }
-  .toast { animation: fadeIn .15s ease-out both; border-left: 3px solid var(--text) !important; }
-
-  /* Keycard: the one surface holding secrets. A heavy ink top rule,
-     like the privacy page's tables, instead of a gradient. */
-  .keycard { background: var(--panel); border: 1px solid var(--hairline-soft); border-top: 2px solid var(--text); }
-
-  /* Primary = ink. Hover inverts, like pressing a stamp. */
-  .btn-accent { background: var(--text); color: var(--bg); border: 1.5px solid var(--text); font-weight: 600; transition: background .14s ease, color .14s ease; }
-  .btn-accent:hover { background: transparent; color: var(--text); }
-  .btn-accent:disabled { opacity: .45; cursor: not-allowed; }
-  .btn-ghost { background: transparent; border: 1px solid var(--hairline-soft); color: var(--text); transition: border-color .14s ease, color .14s ease, background .14s ease; }
-  .btn-ghost:hover { border-color: var(--text); }
-  .btn-ghost.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
-  .btn-danger { background: var(--danger); color: var(--bg); border: 1.5px solid var(--danger); font-weight: 600; transition: background .14s ease, color .14s ease; }
-  .btn-danger:hover { background: transparent; color: var(--danger-text); }
-
-  .input-field { background: var(--panel); border: 1px solid var(--hairline-soft); border-bottom-color: var(--text-faint); color: var(--text); font-family: var(--sans); }
-  .input-field:focus { outline: none; border-color: var(--text); }
-  .input-field::placeholder { color: var(--text-faint); }
-
-  .nav-sec { font: 500 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint); padding: 16px 14px 6px; }
-  .nav-sec:first-child { padding-top: 2px; }
-  .nav-item { color: var(--text-dim); border-left: 2px solid transparent; transition: color .12s ease, background .12s ease, border-color .12s ease; }
-  .nav-item:hover { color: var(--text); background: var(--panel-raised); }
-  .nav-item.active { color: var(--text); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
-  .oauth-btn { transition: background .14s ease, border-color .14s ease; }
-
-  .brand-logo { height: 26px; width: auto; filter: var(--logo-filter); }
-
-  /* Overview numbers: one ruled strip, read left to right, not four
-     floating tiles. Players leads because it's the number people open
-     the console to check. */
-  .kpi-strip { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; border-top: 2px solid var(--text); border-bottom: 1px solid var(--hairline-soft); }
-  .kpi-strip > div { padding: 16px 20px 18px 0; }
-  .kpi-strip > div + div { padding-left: 20px; border-left: 1px solid var(--hairline-soft); }
-  .kpi-strip .num { font: 500 44px/1 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .kpi-strip > div:first-child .num { font-size: 64px; }
-  .kpi-strip .lbl { font: 500 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--moss); display: inline-block; }
-  @media (max-width: 700px) {
-    .kpi-strip { grid-template-columns: 1fr 1fr; }
-    .kpi-strip > div:nth-child(3) { padding-left: 0; border-left: 0; }
-    .kpi-strip > div:nth-child(n+3) { border-top: 1px solid var(--hairline-soft); }
-    .kpi-strip > div:first-child .num { font-size: 48px; }
-    .kpi-strip .num { font-size: 34px; }
-  }
-
-  /* Section headings inside tabs: serif title with a mono number,
-     the exact pattern of the privacy page's h2. */
-  .sec-h { display: flex; align-items: baseline; gap: 12px; font: 500 22px/1.2 var(--serif); letter-spacing: -.01em; padding-top: 18px; border-top: 1px solid var(--hairline-soft); margin: 0 0 14px; }
-  .sec-h .n { font: 500 11px/1 var(--mono); color: var(--accent-text); letter-spacing: .08em; }
-  .sec-h .aside { margin-left: auto; font: 400 12px/1.3 var(--sans); color: var(--text-faint); }
-  .lede { color: var(--text-dim); font-size: 14px; max-width: 62ch; margin-bottom: 20px; }
-  .lede code, .mono-chip { font: 500 12px var(--mono); color: var(--text); background: var(--panel-raised); padding: 1px 5px; }
-
-  /* Charts: single-series bars in ink-dim; hover row + tooltip. */
-  .chart { position: relative; }
-  .chart svg { display: block; width: 100%; height: 150px; overflow: visible; }
-  .chart .bar { fill: var(--text-dim); }
-  .chart .bar.on { fill: var(--text); }
-  .chart .base { stroke: var(--text); stroke-width: 1; }
-  .chart .grid { stroke: var(--hairline-soft); stroke-width: 1; }
-  .chart .axis { font: 400 10px var(--mono); fill: var(--text-faint); }
-  .chart-tip { position: absolute; pointer-events: none; background: var(--text); color: var(--bg); font: 500 11px/1.35 var(--mono); padding: 6px 8px; white-space: nowrap; transform: translate(-50%, -100%); margin-top: -8px; display: none; z-index: 5; }
-
-  /* Generic "ledger" list rows used across the new tabs. */
-  .row { display: grid; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hairline-soft); }
-  .row:last-child { border-bottom: 0; }
-  .pill { font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 4px 6px; border: 1px solid currentColor; display: inline-block; }
-  .pill.live { color: var(--moss-text); } .pill.draft { color: var(--warn-ink); background: var(--warn-bg); border-color: transparent; } .pill.off { color: var(--text-faint); }
-  .rule-row { display: grid; grid-template-columns: 1.1fr .8fr 1fr 28px; gap: 6px; margin-bottom: 6px; }
-  .rule-row > * { min-width: 0; }
-  .item-row { grid-template-columns: 96px 1fr 18px !important; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed var(--hairline-soft); }
-  .item-row .sp { grid-column: 1; grid-row: 2; } .item-row .sc { grid-column: 2; grid-row: 2; } .item-row .xbtn { grid-column: 3; grid-row: 1; }
-  .xbtn { color: var(--text-faint); font: 500 14px var(--mono); }
-  .xbtn:hover { color: var(--danger-text); }
-
-  /* Drop tables: each outcome's chance drawn as a bar you can compare
-     at a glance; the rarest line gets the brick tick. */
-  .odds { height: 6px; background: var(--panel-raised); position: relative; }
-  .odds > i { position: absolute; inset: 0 auto 0 0; background: var(--text-dim); }
-  .odds.rare > i { background: var(--accent); }
-
-  /* Store shelf: a sale price shows the catalog price struck through. */
-  .was { text-decoration: line-through; color: var(--text-faint); margin-right: 6px; }
-  .off-tag { font: 600 10px var(--mono); color: var(--accent-text); margin-left: 6px; }
-
-  /* Experiments: variant split as one ruled bar. */
-  .split { display: flex; height: 22px; border: 1px solid var(--text); }
-  .split > span { display: flex; align-items: center; padding: 0 8px; font: 500 10px var(--mono); white-space: nowrap; overflow: hidden; }
-  .split > span + span { border-left: 1px solid var(--text); }
-  .split > span:nth-child(odd) { background: var(--panel-raised); }
-
-  a.skip-link { position: absolute; left: -999px; top: 0; background: var(--text); color: var(--bg); padding: 10px 16px; z-index: 200; font-weight: 600; font-size: 13px; }
-  a.skip-link:focus { left: 0; }
-  button:focus-visible, input:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  main#mainContent:focus { outline: none; }
-  .nav-item.font-semibold { font-weight: 500; }
-  .nav-item.active { font-weight: 600; }
-  #appShell { display: flex; height: 100vh; overflow: hidden; }
-  #sidebar { width: 264px; flex-shrink: 0; transition: transform .25s ease; }
-  #mobileTopbar { display: none; }
-  #sidebarBackdrop { display: none; }
-  @media (max-width: 900px) {
-    #appShell { display: block; height: auto; min-height: 100vh; overflow: visible; }
-    #sidebar { position: fixed; top: 0; left: 0; height: 100%; z-index: 60; transform: translateX(-100%); box-shadow: 20px 0 60px rgba(0,0,0,.3); }
-    #sidebar.open { transform: translateX(0); }
-    #sidebarBackdrop.open { display: block; position: fixed; inset: 0; background: var(--backdrop); z-index: 55; }
-    #mobileTopbar { display: flex; }
-    #mainArea { height: auto; }
-    main#mainContent { padding: 1rem !important; }
-  }
-
-  .nav-badge { margin-left: auto; font: 600 10px var(--mono); padding: 1px 6px; background: var(--danger-soft); color: var(--danger-text); }
-  .report-row { border-left: 2px solid var(--hairline-soft); transition: background .15s ease; }
-  .report-row.heat-2 { border-left: 3px solid var(--text-dim); }
-  .report-row.heat-3 { border-left: 5px solid var(--accent); }
-  .report-row:hover { background: var(--panel-raised); }
-  .code-stub { display: grid; grid-template-columns: 1fr auto; border: 1px solid var(--hairline-soft); background: var(--panel); }
-  .code-stub .stub-tail { border-left: 2px dashed var(--hairline-soft); padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; min-width: 92px; }
-  .code-stub .stub-code { font: 600 17px var(--mono); letter-spacing: 2px; color: var(--text); }
-  .code-stub.spent { opacity: .55; }
-  .code-stub.spent .stub-code { text-decoration: line-through; text-decoration-color: var(--accent); }
-  .news-post { border-bottom: 1px solid var(--hairline-soft); padding: 18px 4px 18px 0; }
-  .news-post.pinned { border-top: 2px solid var(--text); padding-top: 16px; }
-  .news-post h4 { font-family: var(--serif); font-weight: 500; font-size: 20px; line-height: 1.2; }
-  .ledger-delta.pos { color: var(--moss-text); } .ledger-delta.neg { color: var(--danger-text); }
-  .seg { display: inline-flex; border: 1px solid var(--hairline-soft); }
-  .seg button { padding: 6px 12px; font: 500 11px var(--mono); color: var(--text-dim); transition: background .12s ease, color .12s ease; }
-  .seg button + button { border-left: 1px solid var(--hairline-soft); }
-  .seg button.active { background: var(--text); color: var(--bg); }
-  .seg button:hover:not(.active) { color: var(--text); }
-
-  /* ============================================================
-     v3 layout. Same paper, ink and brick; a different build.
-     - The sidebar is a solid ink spine in every theme, like the
-       cloth spine of a ledger. It carries its own dark tokens so
-       everything inside it (project list, buttons) just works.
-     - The header is a masthead: project as a mono kicker, the
-       page name large in Newsreader, closed by a 2px ink rule.
-     - Forms stop being grey boxes. They are ruled sheets: an ink
-       rule on top, underlined fields, sticky while the list scrolls.
-     - Every "add another" control is a dashed strip the width of
-       the form, so it reads as "a blank line goes here".
-     ============================================================ */
-
-  /* Fields can shrink inside flex/grid rows. Without this a text
-     input keeps a ~150px minimum and pushes rows out of their card. */
   input, select, textarea { min-width: 0; max-width: 100%; }
 
-  /* ---- Spine ---- */
-  #sidebar { background: var(--panel) !important; border-right: 1px solid var(--hairline-soft) !important; }
-  #mainNav { counter-reset: nav; }
-  .nav-sec { padding: 20px 14px 8px; color: var(--accent-text); opacity: .85; }
-  .nav-item { border-left: 0; position: relative; padding-left: 16px !important; }
-  .nav-item::after { counter-increment: nav; content: counter(nav, decimal-leading-zero); margin-left: auto; font: 400 10px var(--mono); color: var(--text-faint); padding-left: 8px; }
-  .nav-item .nav-badge + * , .nav-item:has(.nav-badge:not(.hidden))::after { margin-left: 8px; }
-  .nav-item svg { opacity: .7; }
-  .nav-item:hover { background: transparent; color: var(--text); }
-  .nav-item:hover svg { opacity: 1; }
-  .nav-item.active { background: var(--text); color: var(--bg); }
-  .nav-item.active svg { opacity: 1; }
-  .nav-item.active::after { color: var(--bg); opacity: .6; }
-  .nav-item.active::before { content: ""; position: absolute; left: 6px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--accent); }
+  /* The tabs were written with tiny tracked capitals. Set them as normal labels. */
+  .uppercase { text-transform: none !important; letter-spacing: 0 !important; }
+  .uppercase.tracking-widest, .uppercase.tracking-wider { font-size: 13px !important; font-weight: 600 !important; color: var(--text) !important; }
+  .text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 12px !important; }
+  .font-black, .font-bold { font-weight: 600 !important; }
 
-  /* ---- Masthead ---- */
-  .masthead { flex-direction: column; justify-content: flex-end; gap: 6px; padding: 26px 40px 16px; border-bottom: 2px solid var(--text); }
-  .mast-kicker { font: 500 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); }
-  .mast-kicker:empty::before { content: "AprenaS"; }
-  .mast-title { font: 500 38px/1 var(--serif); letter-spacing: -.025em; }
-  main#mainContent { padding-top: 36px !important; }
+  .rounded, .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl { border-radius: var(--r) !important; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--hairline); border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
 
-  /* ---- Lede: the one paragraph that explains a page, set like a
-     standfirst instead of small grey help text ---- */
-  .lede { font: 400 18px/1.5 var(--serif); color: var(--text-dim); max-width: 60ch; margin-bottom: 32px; }
-  .lede code { font-size: 13px; }
+  @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+  .skeleton { background: linear-gradient(90deg, var(--panel-raised), var(--hairline-soft) 50%, var(--panel-raised)); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; }
+  @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } #sidebar { transition: none !important; } }
 
-  /* ---- Ruled-sheet forms ---- */
-  .panel.h-fit, #tab-groups .lg\:col-span-2 > .panel {
-    background: transparent; border: 0; border-top: 2px solid var(--text);
-    padding: 18px 0 0 !important; position: sticky; top: 0;
+  /* ---- Cards ---- */
+  .panel, .keycard { background: var(--panel); border: 1px solid var(--hairline-soft); border-radius: var(--r); box-shadow: var(--shadow); }
+  .panel-raised { background: var(--panel-raised); border: 1px solid var(--hairline-soft); border-radius: var(--r); }
+  .tab-content .panel:has(> h3:first-child) { padding: 0 16px 18px !important; }
+  .tab-content .panel:has(> h3:first-child) > h3:first-child, .card-h {
+    background: var(--head); color: var(--text) !important; font: 700 15px/1.35 var(--sans) !important;
+    margin: 0 -16px 16px !important; padding: 12px 16px; border-bottom: 1px solid var(--hairline-soft); border-radius: 3px 3px 0 0;
   }
-  .panel.h-fit > h3:first-child, #tab-groups .lg\:col-span-2 > .panel > h3:first-child {
-    font: 500 22px/1.15 var(--serif) !important; letter-spacing: -.01em !important; text-transform: none !important;
-    color: var(--text) !important; margin-bottom: 18px !important;
-  }
-  .panel.h-fit h4 { margin-top: 18px; padding-bottom: 6px; border-bottom: 1px solid var(--hairline-soft); color: var(--accent-text) !important; }
-  .panel.h-fit .input-field, .panel.h-fit select, #tab-groups .panel .input-field {
-    background: transparent; border: 0; border-bottom: 1px solid var(--text-faint); padding-left: 0 !important; padding-right: 4px !important;
-    transition: border-color .12s ease;
-  }
-  .panel.h-fit select.input-field { padding-left: 0 !important; }
-  .panel.h-fit textarea.input-field { border: 1px solid var(--hairline-soft); padding: 8px 10px !important; }
-  .panel.h-fit .input-field:focus, #tab-groups .panel .input-field:focus, .panel.h-fit textarea.input-field:focus { border-color: var(--accent); outline: none; }
-  .panel.h-fit .input-field:focus-visible { outline: none; box-shadow: 0 1px 0 var(--accent); }
-  .panel.h-fit select[multiple] { border: 1px solid var(--hairline-soft); padding: 6px !important; }
-  @media (max-width: 1023px) { .panel.h-fit { position: static; } }
+  .panel h4 { color: var(--text) !important; }
+  .toast { border-left: 4px solid var(--accent) !important; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
 
-  .add-strip { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 1px dashed var(--text-faint); color: var(--text-dim);
-    font: 500 11px var(--mono); letter-spacing: .06em; transition: color .12s ease, border-color .12s ease, background .12s ease; }
-  .add-strip:hover { color: var(--text); border-color: var(--text); border-style: solid; }
+  .divide-y > * { border-color: var(--hairline-soft) !important; }
 
-  /* ---- Experiment variants: lettered lines, not grey boxes ---- */
+  /* ---- Controls ---- */
+  .btn-accent, .btn-ghost, .btn-danger { border-radius: var(--r); font-weight: 600; transition: background .12s, border-color .12s; }
+  .btn-accent { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
+  .btn-accent:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-accent:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-ghost { background: var(--panel); border: 1px solid var(--hairline); color: var(--text); }
+  .btn-ghost:hover { background: var(--head); }
+  .btn-ghost.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+  .btn-danger { background: var(--danger); color: #fff; border: 1px solid var(--danger); }
+  .btn-danger:hover { filter: brightness(.9); }
+  .input-field { background: var(--panel); border: 1px solid var(--text-faint); border-radius: var(--r); color: var(--text); font-family: var(--sans); padding-top: 8px !important; padding-bottom: 8px !important; }
+  .input-field.font-mono { font-family: var(--mono); }
+  .input-field[type="color"] { padding: 3px !important; height: 38px; }
+  .input-field:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+  .input-field::placeholder { color: var(--text-faint); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a.skip-link { position: absolute; left: -999px; top: 0; background: var(--accent); color: var(--on-accent); padding: 10px 16px; z-index: 200; }
+  a.skip-link:focus { left: 0; }
+  .add-strip { display: block; width: 100%; text-align: left; padding: 7px 0; color: var(--accent-text); font-weight: 600; font-size: 13px; }
+  .add-strip:hover { text-decoration: underline; }
+  .xbtn { color: var(--text-faint); font-size: 15px; } .xbtn:hover { color: var(--danger-text); }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: var(--r); color: var(--text-dim); flex-shrink: 0; }
+  .icon-btn:hover { background: var(--accent-soft); color: var(--accent-text); }
+
+  /* ---- My Studios and Titles ---- */
+  #studioPage { position: fixed; inset: 0; z-index: 30; background: var(--canvas); overflow-y: auto; }
+  .studio-top { background: var(--bg); border-bottom: 1px solid var(--hairline-soft); padding: 24px 36px; display: flex; align-items: center; gap: 12px; min-height: 96px; }
+  .studio-top h1, .page-title { font: 400 28px/1.2 var(--sans); letter-spacing: 0; }
+  .studio-body { max-width: 1400px; margin: 0 auto; padding: 36px 56px 60px; }
+  .studio-tools { display: flex; justify-content: flex-end; margin-bottom: 28px; }
+  .search { display: flex; align-items: center; gap: 8px; width: 240px; background: var(--panel); border: 1px solid var(--text-faint); border-radius: 6px; padding: 0 12px; color: var(--accent-text); }
+  .search:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .search input { background: none; border: 0; outline: 0; padding: 7px 0; width: 100%; color: var(--text); }
+  .studio-card { display: grid; grid-template-columns: 320px minmax(0,1fr); background: var(--panel); border: 1px solid var(--hairline-soft); border-radius: 6px; min-height: 248px; }
+  .studio-side { background: var(--panel-raised); border-right: 1px solid var(--hairline-soft); border-radius: 6px 0 0 6px; padding: 24px; }
+  .studio-side h2 { font: 600 20px/1.3 var(--sans); }
+  .studio-side hr { border: 0; border-top: 1px solid var(--hairline-soft); margin: 18px 0 12px; }
+  .studio-side .link { display: block; padding: 3px 0; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  .studio-main { padding: 24px; }
+  .titles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px; margin-top: 24px; }
+  .title-card { position: relative; border: 1px solid var(--hairline-soft); border-radius: 6px; background: var(--panel); transition: border-color .12s, box-shadow .12s; }
+  .title-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+  .title-card .top { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--panel-raised); border-bottom: 1px solid var(--hairline-soft); border-radius: 6px 6px 0 0; }
+  .title-card .open { font-weight: 600; text-align: left; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  .title-card .open::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
+  .title-card .icon-btn, .title-card .menu { position: relative; z-index: 1; }
+  .title-card .bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 18px; min-height: 48px; }
+  .title-code { display: flex; align-items: center; gap: 4px; color: var(--text-dim); font-size: 14px; }
+  .identicon { border: 1px solid var(--hairline-soft); border-radius: 4px; background: #fff; padding: 4px; flex-shrink: 0; display: block; }
+  .badge { font-size: 12px; padding: 3px 8px; border-radius: 4px; background: var(--head); color: var(--text-dim); white-space: nowrap; }
+  .badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .menu-pop { position: absolute; right: 0; top: 30px; z-index: 20; min-width: 170px; background: var(--panel); border: 1px solid var(--hairline-soft); border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.2); padding: 4px 0; }
+  .menu-pop button { display: block; width: 100%; text-align: left; padding: 7px 14px; }
+  .menu-pop button:hover { background: var(--accent-soft); }
+
+  /* ---- Title shell ---- */
+  #appShell { display: flex; height: 100vh; overflow: hidden; }
+  #sidebar { width: 235px; flex-shrink: 0; display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--hairline-soft); transition: transform .2s ease; }
+  #mobileTopbar, #sidebarBackdrop { display: none; }
+  .side-top { padding: 12px 12px 0; }
+  .side-back { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--accent-text); padding: 2px 0 10px; }
+  .side-back:hover { text-decoration: underline; }
+  .side-players { display: flex; justify-content: space-between; color: var(--text-dim); padding: 10px 0 12px; border-bottom: 1px solid var(--hairline-soft); }
+  #mainNav { flex: 1; overflow-y: auto; padding: 14px 12px; }
+  .nav-item, .nav-group { display: flex; align-items: center; width: 100%; text-align: left; border-radius: var(--r); padding: 6px 10px; line-height: 21px; }
+  .nav-item.hidden { display: none; }
+  .nav-item { padding-left: 39px; }
+  .nav-item.top { padding-left: 10px; gap: 12px; }
+  .nav-group { gap: 12px; margin-top: 12px; }
+  .nav-group svg.chev { margin-left: auto; color: var(--text-faint); transition: transform .12s; }
+  .nav-group[aria-expanded="false"] svg.chev { transform: rotate(180deg); }
+  .nav-group[aria-expanded="false"] + .nav-sub { display: none; }
+  .nav-item:hover, .nav-group:hover { background: var(--head); }
+  .nav-item.active { background: var(--accent-soft); font-weight: 700; }
+  .nav-badge { margin-left: auto; font-size: 11px; font-weight: 700; padding: 0 7px; border-radius: 9px; background: var(--danger); color: #fff; }
+  .side-foot { border-top: 1px solid var(--hairline-soft); padding: 8px 12px; }
+
+  .masthead { padding: 32px 36px 0; border-bottom: 1px solid var(--hairline-soft); }
+  .head-tabs { display: flex; gap: 4px; margin-top: 14px; min-height: 12px; }
+  .head-tabs button { padding: 9px 18px 11px; font-weight: 600; color: var(--text-dim); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .head-tabs button:hover { color: var(--accent-text); }
+  .head-tabs button.active { color: var(--accent-text); border-bottom-color: var(--accent); }
+  main#mainContent { padding: 28px 32px 60px !important; }
+  main#mainContent:focus { outline: none; }
+  .tab-content { max-width: 1240px !important; margin: 0 !important; }
+  .lede { color: var(--text-dim); max-width: 78ch; margin-bottom: 22px; }
+  .lede code, .mono-chip { font: 13px var(--mono); background: var(--head); padding: 1px 5px; border-radius: 3px; color: var(--text); }
+
+  .id-list { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 2px 14px; align-items: center; margin-top: 10px; }
+  .id-list dt { color: var(--text-dim); } .id-list dd { display: flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+
+  /* ---- Overview ---- */
+  .ov-tools { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .ov-tools label { font-weight: 700; font-size: 13px; display: block; margin-bottom: 4px; }
+  .ov-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; }
+  .card { background: var(--panel); border: 1px solid var(--hairline-soft); border-radius: var(--r); box-shadow: var(--shadow); min-width: 0; }
+  .card > .card-h { margin: 0 !important; }
+  .card-b { padding: 18px 16px; }
+  .grid-t { width: 100%; border-collapse: collapse; }
+  .grid-t th { text-align: left; background: var(--head); font-weight: 700; font-size: 15px; padding: 12px 16px; border-bottom: 1px solid var(--hairline-soft); }
+  .grid-t td { padding: 11px 16px; border-bottom: 1px solid var(--hairline-soft); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .grid-t tr.lead td { font-weight: 700; }
+  .grid-t.last-open tr:last-child td { border-bottom: 0; }
+  .bignums { display: flex; justify-content: space-around; padding: 20px 12px 24px; text-align: center; }
+  .bignums b { display: block; font: 600 28px/1.3 var(--sans); color: var(--moss); }
+  .note { background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--r); padding: 11px 16px; margin-bottom: 22px; }
+  .note button { text-decoration: underline; font-weight: 600; }
+
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart .bar { fill: var(--accent); } .chart .bar.on { fill: var(--accent-hover); }
+  .chart .base { stroke: var(--text-faint); } .chart .grid { stroke: var(--hairline-soft); display: inline; }
+  .chart .axis { font: 400 11px var(--sans); fill: var(--text-faint); }
+  .chart-tip { position: absolute; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px; padding: 5px 9px; border-radius: 3px; white-space: nowrap; transform: translate(-50%, -100%); margin-top: -8px; display: none; z-index: 5; }
+
+  /* ---- Rows used by the other tabs ---- */
+  .row { display: grid; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hairline-soft); }
+  .row:last-child { border-bottom: 0; }
+  .pill { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; display: inline-block; background: var(--head); color: var(--text-dim); }
+  .pill.live { background: var(--moss-soft); color: var(--moss-text); } .pill.draft { background: var(--warn-bg); color: var(--warn-ink); }
+  .rule-row { display: grid; grid-template-columns: 1.1fr .8fr 1fr 28px; gap: 6px; margin-bottom: 6px; } .rule-row > * { min-width: 0; }
+  .item-row { grid-template-columns: 96px 1fr 18px !important; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--hairline-soft); }
+  .item-row .sp { grid-column: 1; grid-row: 2; } .item-row .sc { grid-column: 2; grid-row: 2; } .item-row .xbtn { grid-column: 3; grid-row: 1; }
+  .odds { height: 6px; background: var(--head); position: relative; border-radius: 3px; overflow: hidden; }
+  .odds > i { position: absolute; inset: 0 auto 0 0; background: var(--accent); } .odds.rare > i { background: var(--moss); }
+  .was { text-decoration: line-through; color: var(--text-faint); margin-right: 6px; } .off-tag { font-weight: 600; font-size: 12px; color: var(--moss-text); margin-left: 6px; }
+  .split { display: flex; height: 26px; border: 1px solid var(--hairline); border-radius: var(--r); overflow: hidden; }
+  .split > span { display: flex; align-items: center; padding: 0 8px; font-size: 12px; white-space: nowrap; overflow: hidden; }
+  .split > span + span { border-left: 1px solid var(--hairline); } .split > span:nth-child(odd) { background: var(--accent-soft); }
   #expVariants { counter-reset: v; }
-  .vrow { display: grid; grid-template-columns: 22px minmax(0,1fr) 64px 20px; gap: 6px 10px; align-items: end; padding: 10px 0 12px; border-bottom: 1px dashed var(--hairline-soft); }
-  .vrow:first-child { padding-top: 4px; }
-  .vletter::before { counter-increment: v; content: counter(v, upper-alpha); font: 500 18px/1 var(--serif); color: var(--accent-text); }
-  .vletter { align-self: center; }
-  .vwrap { display: flex; align-items: baseline; gap: 4px; }
-  .vwrap input { width: 100%; }
-  .vwrap span { font: 400 10px var(--mono); color: var(--text-faint); }
-  .vrow .xbtn { align-self: center; }
+  .vrow { display: grid; grid-template-columns: 18px minmax(0,1fr) 72px 20px; gap: 6px 10px; align-items: center; padding: 10px 0 12px; border-bottom: 1px solid var(--hairline-soft); }
+  .vletter::before { counter-increment: v; content: counter(v, upper-alpha); font-weight: 700; }
+  .vrow .input-field { padding-left: 8px; }
+  .vwrap { display: flex; align-items: center; gap: 4px; } .vwrap input { width: 100%; }
   .vrow textarea { grid-column: 2 / -1; resize: vertical; }
   .vrow:only-child .xbtn, .vrow:nth-last-child(2):first-child .xbtn { visibility: hidden; }
+  .report-row { border-left: 3px solid transparent; } .report-row.heat-2 { border-left-color: #e0a100; } .report-row.heat-3 { border-left-color: var(--danger); }
+  .report-row:hover { background: var(--panel-raised); }
+  .code-stub { display: grid; grid-template-columns: 1fr auto; border: 1px solid var(--hairline-soft); border-radius: var(--r); background: var(--panel); }
+  .code-stub .stub-tail { border-left: 1px solid var(--hairline-soft); padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; min-width: 92px; }
+  .code-stub .stub-code { font: 600 16px var(--mono); } .code-stub.spent { opacity: .6; } .code-stub.spent .stub-code { text-decoration: line-through; }
+  .news-post { border-bottom: 1px solid var(--hairline-soft); padding: 16px 0; } .news-post h4 { font-weight: 600; font-size: 16px; }
+  .ledger-delta.pos { color: var(--moss-text); } .ledger-delta.neg { color: var(--danger-text); }
+  .seg { display: inline-flex; border: 1px solid var(--hairline); border-radius: var(--r); overflow: hidden; }
+  .seg button { padding: 6px 12px; font-size: 13px; background: var(--panel); color: var(--text-dim); } .seg button + button { border-left: 1px solid var(--hairline); }
+  .seg button:hover { background: var(--head); } .seg button.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 
-  /* ---- Rule and item rows: underline fields too ---- */
-  .rule-row .input-field { border-width: 0 0 1px; background: transparent; }
+  .brand-logo { height: 26px; width: auto; filter: var(--logo-filter); }
+  #loginScreen { background: var(--canvas) !important; }
+  .oauth-btn { border: 1px solid var(--hairline); border-radius: var(--r); }
+  .login-card { background: var(--panel); border: 1px solid var(--hairline-soft); border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.1); padding: 32px; }
 
-  /* ---- Lists on the right: a column rule separates them from the sheet ---- */
-  @media (min-width: 1024px) {
-    .tab-content > .grid > .lg\:col-span-3, .tab-content > div > .lg\:col-span-3 { border-left: 1px solid var(--hairline-soft); padding-left: 32px; margin-left: -8px; }
+  @media (max-width: 1000px) { .ov-grid { grid-template-columns: minmax(0,1fr); } .studio-card { grid-template-columns: 1fr; } .studio-side { border-right: 0; border-bottom: 1px solid var(--hairline-soft); border-radius: 6px 6px 0 0; } }
+  @media (max-width: 900px) {
+    #appShell { display: block; height: auto; min-height: 100vh; overflow: visible; }
+    #sidebar { position: fixed; inset: 0 auto 0 0; width: 270px; z-index: 60; transform: translateX(-100%); }
+    #sidebar.open { transform: none; box-shadow: 10px 0 40px rgba(0,0,0,.3); }
+    #sidebarBackdrop.open { display: block; position: fixed; inset: 0; background: var(--backdrop); z-index: 55; }
+    #mobileTopbar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--hairline-soft); }
+    .masthead { padding: 18px 16px 0; } main#mainContent { padding: 18px 16px 40px !important; }
+    .page-title, .studio-top h1 { font-size: 22px; }
+    .studio-top { padding: 14px 16px; min-height: 0; } .studio-body { padding: 18px 14px 40px; } .studio-tools { margin-bottom: 14px; } .search { width: 100%; } .studio-main { padding: 18px 14px; }
   }
-
-  /* ---- Buttons: primary gets an offset ink shadow on hover
-     instead of just inverting ---- */
-  .btn-accent { letter-spacing: .01em; }
-  .btn-accent:hover:not(:disabled) { background: var(--bg); color: var(--text); box-shadow: 3px 3px 0 var(--accent); transform: translate(-1px,-1px); }
-  .btn-accent { transition: background .12s ease, color .12s ease, box-shadow .12s ease, transform .12s ease; }
-
-  /* ---- Segmented switch: underline tabs instead of a boxed toggle ---- */
-  .seg { border: 0; gap: 18px; }
-  .seg button { padding: 6px 0; border-bottom: 2px solid transparent; }
-  .seg button + button { border-left: 0; }
-  .seg button.active { background: transparent; color: var(--text); border-bottom-color: var(--accent); }
-
-  /* ---- KPI strip: bigger lead number, brick rule on top ---- */
-  .kpi-strip { border-top: 0; border-bottom: 2px solid var(--text); }
-  .kpi-strip > div { padding-top: 4px; }
-  .kpi-strip > div:first-child .num { font-size: 76px; }
-
-  /* ---- Section headings: number hangs in the margin ---- */
-  .sec-h { border-top: 0; padding-top: 8px; font-size: 24px; }
-  .sec-h .n { min-width: 28px; }
-  .sec-h::after { content: ""; flex: 1; height: 1px; background: var(--hairline-soft); align-self: center; order: 2; }
-  .sec-h .aside { order: 3; margin-left: 0; }
-
-  /* Corners: 6px on things you press or type in, 10px on surfaces
-     that hold other things. Underlined fields stay square. */
-  .btn-accent, .btn-ghost, .btn-danger, .add-strip, .nav-item, .panel.h-fit textarea.input-field, .panel.h-fit select[multiple],
-  .input-field:not(.panel.h-fit .input-field):not(.rule-row .input-field), .pill, .mono-chip, .lede code, .toast, .chart-tip, .nav-badge, .oauth-btn { border-radius: var(--r); }
-  .panel:not(.h-fit), .panel-raised, .keycard, .code-stub, .split { border-radius: var(--r-lg); }
-  .split { overflow: hidden; }
-  .panel.h-fit { border-radius: 0; }
-  #projectsListContainer > * { border-radius: var(--r); }
 </style>
 </head>
 <body>
@@ -366,13 +260,10 @@
 
 <!-- ============================== LOGIN ============================== -->
 <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: var(--bg);">
-  <div class="w-full max-w-sm rise" style="border-top: 2px solid var(--text); padding-top: 28px;">
-    <div class="flex items-center gap-3 mb-10">
-      <img src="Aprena.png" alt="Aprena" class="brand-logo" onerror="this.remove()">
-      <span class="text-[10px] uppercase tracking-widest pl-3" style="color: var(--text-faint); border-left: 1px solid var(--hairline-soft);">LiveOps console</span>
-    </div>
-    <h1 class="font-display" style="font-size: 52px; line-height: .95; letter-spacing: -.025em; font-weight: 500;">Aprena<span style="color: var(--accent-text)">S</span></h1>
-    <p class="text-sm mt-3 mb-8" style="color: var(--text-dim);">The backend behind your VR game's players, economy and live events. Sign in to reach your projects.</p>
+  <div class="w-full max-w-sm login-card">
+    <img src="Aprena.png" alt="Aprena" class="brand-logo mb-5" onerror="this.remove()">
+    <h1 class="page-title">Sign in to AprenaS</h1>
+    <p class="mt-2 mb-7" style="color: var(--text-dim);">Players, economy and live events for your VR games.</p>
 
     <div id="hcapBlock" class="h-captcha mb-4 flex justify-center" data-sitekey="6cca0de8-3dde-409a-b7d8-680a34407aa4" data-callback="unlockLogin"></div>
 
@@ -409,152 +300,126 @@
   </div>
 </div>
 
+<!-- ====================== MY STUDIOS AND TITLES ====================== -->
+<div id="studioPage" class="hidden">
+  <header class="studio-top">
+    <img src="Aprena.png" alt="Aprena" class="brand-logo" onerror="this.remove()">
+    <h1 class="flex-1">My Studios and Titles</h1>
+    <button onclick="toggleTheme()" class="icon-btn" aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="themeIconSidebar" d=""/></svg></button>
+    <button onclick="showCreateProjectModal()" class="btn-accent px-4 py-1.5">New title</button>
+  </header>
+  <div class="studio-body">
+    <div class="studio-tools">
+      <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="14" cy="10" r="7"/><path d="M9 15l-6 6"/></svg><input id="titleSearch" type="search" placeholder="Search" aria-label="Search titles by name or Title ID" oninput="renderProjectsSidebar()"></label>
+    </div>
+    <section class="studio-card">
+      <div class="studio-side">
+        <h2>My studio</h2>
+        <p id="userDisplayTag" class="truncate" style="color: var(--text-dim);"></p>
+        <hr>
+        <button class="link" onclick="logout()">Sign out</button>
+      </div>
+      <div class="studio-main">
+        <h3 class="font-bold" id="titlesHeading">Titles</h3>
+        <div id="projectsListContainer" class="titles-grid"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
 <div id="appShell">
   <div id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
-
-  <div id="sidebar" class="panel border-r flex flex-col" style="border-color: var(--hairline-soft); border-radius: 0;">
-    <div class="p-5 border-b flex items-center gap-3" style="border-color: var(--hairline-soft);">
-      <img src="Aprena.png" alt="Aprena" class="brand-logo shrink-0" style="height:22px" onerror="this.remove()">
-      <div class="min-w-0 flex-1 pl-3" style="border-left: 1px solid var(--hairline-soft);">
-        <div class="font-display text-base leading-tight" style="font-weight:500">Aprena<span style="color: var(--accent-text)">S</span></div>
-        <div id="userDisplayTag" class="text-[10px] font-mono truncate" style="color: var(--text-faint);"></div>
+  <div id="sidebar">
+    <div class="side-top">
+      <button class="side-back" onclick="showStudioPage()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>My Studios and Titles</button>
+      <div class="flex items-center gap-2.5">
+        <span id="sideIcon"></span>
+        <div class="min-w-0">
+          <div id="headerProjectName" class="font-bold truncate"></div>
+          <div class="title-code"><span id="sideTitleCode"></span><button class="icon-btn" onclick="copyTitleId(activeProject)" aria-label="Copy Title ID" title="Copy Title ID"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16 7V3H4v14h4"/><path d="M8 7h8l4 4v10H8z"/></svg></button></div>
+        </div>
       </div>
-      <button onclick="closeMobileSidebar()" class="md:hidden px-2" aria-label="Close menu"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="side-players"><span>Players</span><span id="sidePlayers">0</span></div>
     </div>
-
-    <div class="p-4 border-b" style="border-color: var(--hairline-soft);">
-      <div class="flex items-center justify-between mb-3 px-1">
-        <span class="text-[10px] font-bold uppercase tracking-widest" style="color: var(--text-faint);">Projects</span>
-        <button onclick="showCreateProjectModal()" class="text-sm font-bold w-5 h-5 flex items-center justify-center rounded" style="color: var(--accent-text);" aria-label="New project">+</button>
+    <nav id="mainNav" aria-label="Main">
+      <button onclick="switchTab('overview')" id="btn-overview" class="nav-item top active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM12 4v16M3 12h18"/></svg><span id="lbl-overview">Title Overview</span></button>
+      <button class="nav-group" aria-expanded="true" onclick="toggleNavGroup(this)" data-group="Identity"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M3 20c0-4 3-6 6-6 1.500 0 3 .5 4 1.300M15 18l2 2 4-4"/></svg>Identity<svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l8-8 8 8"/></svg></button>
+      <div class="nav-sub">
+        <button onclick="switchTab('players')" id="btn-players" class="nav-item"><span id="lbl-players">Players</span></button>
+        <button onclick="switchTab('moderation')" id="btn-moderation" class="nav-item"><span id="lbl-moderation">Player Reports</span><span id="navBadge-moderation" class="nav-badge hidden"></span></button>
       </div>
-      <div id="projectsListContainer" class="flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-1"></div>
-    </div>
-
-    <nav class="flex-1 px-3 py-4 flex flex-col gap-px overflow-y-auto" id="mainNav" aria-label="Main">
-      <p class="nav-sec">Players</p>
-      <button onclick="switchTab('overview')" id="btn-overview" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5 active"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span id="lbl-overview">Overview</span></button>
-      <button onclick="switchTab('players')" id="btn-players" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><circle cx="18" cy="7" r="3"/><path d="M22 21v-2a3.7 3.7 0 0 0-2.5-3.5"/></svg><span id="lbl-players">Players</span></button>
-      <button onclick="switchTab('segments')" id="btn-segments" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><circle cx="8" cy="8" r="5"/><circle cx="16" cy="16" r="5"/></svg><span id="lbl-segments">Segments</span></button>
-      <button onclick="switchTab('groups')" id="btn-groups" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg><span id="lbl-groups">Groups</span></button>
-      <button onclick="switchTab('moderation')" id="btn-moderation" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M4 22V4a1 1 0 0 1 1-1h11l-2 4 2 4H5"/></svg><span id="lbl-moderation">Moderation</span><span id="navBadge-moderation" class="nav-badge hidden"></span></button>
-      <p class="nav-sec">Economy</p>
-      <button onclick="switchTab('currencies')" id="btn-currencies" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 2.5-1.5c1.5 0 2.5.8 2.5 2s-1 1.7-2.5 2-2.5.8-2.5 2 1 2 2.5 2a2.5 2.5 0 0 0 2.5-1.5M12 6.5v1M12 16v1"/></svg><span id="lbl-currencies">Currencies</span></button>
-      <button onclick="switchTab('cosmetics')" id="btn-cosmetics" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span id="lbl-cosmetics">Catalog</span></button>
-      <button onclick="switchTab('stores')" id="btn-stores" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9"/><path d="M10 20v-5h4v5"/></svg><span id="lbl-stores">Stores &amp; bundles</span></button>
-      <button onclick="switchTab('droptables')" id="btn-droptables" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><rect x="4" y="4" width="16" height="16"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg><span id="lbl-droptables">Drop tables</span></button>
-      <button onclick="switchTab('codes')" id="btn-codes" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M3 8V5h18v3a3 3 0 0 0 0 6v3H3v-3a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg><span id="lbl-codes">Codes</span><span id="navBadge-codes" class="nav-badge hidden"></span></button>
-      <p class="nav-sec">Live content</p>
-      <button onclick="switchTab('titledata')" id="btn-titledata" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span id="lbl-titledata">Title Data</span></button>
-      <button onclick="switchTab('news')" id="btn-news" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/></svg><span id="lbl-news">News</span><span id="navBadge-news" class="nav-badge hidden"></span></button>
-      <button onclick="switchTab('experiments')" id="btn-experiments" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M9 3h6M10 3v6l-5 10a1 1 0 0 0 1 2h12a1 1 0 0 0 1-2l-5-10V3"/><path d="M7 15h10"/></svg><span id="lbl-experiments">Experiments</span></button>
-      <button onclick="switchTab('automation')" id="btn-automation" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span id="lbl-automation">Automation</span></button>
-      <p class="nav-sec">Data</p>
-      <button onclick="switchTab('leaderboards')" id="btn-leaderboards" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H3a4 4 0 0 0 4 4M17 6h4a4 4 0 0 1-4 4"/></svg><span id="lbl-leaderboards">Leaderboards</span></button>
-      <button onclick="switchTab('activity')" id="btn-activity" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg><span id="lbl-activity">Activity</span></button>
-      <p class="nav-sec">Admin</p>
-      <button onclick="switchTab('projectsettings')" id="btn-projectsettings" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="lbl-projectsettings">Project</span></button>
-      <button onclick="switchTab('platform')" id="btn-platform" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition items-center gap-2.5 hidden"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/></svg><span id="lbl-platform">Platform</span></button>
-      <button onclick="switchTab('settings')" id="btn-settings" class="nav-item text-left px-3.5 py-2 font-semibold text-sm transition flex items-center gap-2.5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="currentColor" stroke="none"/></svg><span id="lbl-settings">Settings</span></button>
+      <button class="nav-group" aria-expanded="true" onclick="toggleNavGroup(this)" data-group="Live Ops"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4 8l-1 1.500c-1 1.300-3 .8-3.500-.7L16 14H8l-.5 1.800c-.5 1.500-2.500 2-3.500.7L3 15a5 5 0 0 1 4-8zM8 9v3M6.500 10.500h3M16 10.500h.01"/></svg>Live Ops<svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l8-8 8 8"/></svg></button>
+      <div class="nav-sub">
+        <button onclick="switchTab('activity')" id="btn-activity" class="nav-item"><span id="lbl-activity">Audit History</span></button>
+        <button onclick="switchTab('titledata')" id="btn-titledata" class="nav-item"><span id="lbl-titledata">Title Data</span></button>
+        <button onclick="switchTab('news')" id="btn-news" class="nav-item"><span id="lbl-news">Title News</span><span id="navBadge-news" class="nav-badge hidden"></span></button>
+        <button onclick="switchTab('experiments')" id="btn-experiments" class="nav-item"><span id="lbl-experiments">Experiments</span></button>
+        <button onclick="switchTab('segments')" id="btn-segments" class="nav-item"><span id="lbl-segments">Segments</span></button>
+        <button onclick="switchTab('automation')" id="btn-automation" class="nav-item"><span id="lbl-automation">Scheduled Tasks</span></button>
+      </div>
+      <button class="nav-group" aria-expanded="true" onclick="toggleNavGroup(this)" data-group="Economy"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14v13H5zM9 8V5a3 3 0 0 1 6 0v3"/></svg>Economy<svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l8-8 8 8"/></svg></button>
+      <div class="nav-sub">
+        <button onclick="switchTab('cosmetics')" id="btn-cosmetics" class="nav-item"><span id="lbl-cosmetics">Catalog</span></button>
+        <button onclick="switchTab('currencies')" id="btn-currencies" class="nav-item"><span id="lbl-currencies">Currencies</span></button>
+        <button onclick="switchTab('stores')" id="btn-stores" class="nav-item"><span id="lbl-stores">Stores &amp; bundles</span></button>
+        <button onclick="switchTab('droptables')" id="btn-droptables" class="nav-item"><span id="lbl-droptables">Drop Tables</span></button>
+        <button onclick="switchTab('codes')" id="btn-codes" class="nav-item"><span id="lbl-codes">Codes</span><span id="navBadge-codes" class="nav-badge hidden"></span></button>
+      </div>
+      <button class="nav-group" aria-expanded="true" onclick="toggleNavGroup(this)" data-group="Community"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.500"/><path d="M2.500 19c0-3 2.500-5 5.500-5s5.500 2 5.500 5M15 15c3-.5 6 1 6 4"/></svg>Community<svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l8-8 8 8"/></svg></button>
+      <div class="nav-sub">
+        <button onclick="switchTab('groups')" id="btn-groups" class="nav-item"><span id="lbl-groups">Groups</span></button>
+        <button onclick="switchTab('leaderboards')" id="btn-leaderboards" class="nav-item"><span id="lbl-leaderboards">Leaderboards</span></button>
+      </div>
+      <button onclick="switchTab('platform')" id="btn-platform" class="nav-item top hidden" style="margin-top:12px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg><span id="lbl-platform">Platform</span></button>
     </nav>
-
-    <div class="p-4 border-t flex items-center gap-2" style="border-color: var(--hairline-soft);">
-      <button onclick="toggleTheme()" class="btn-ghost font-semibold py-2.5 text-xs transition px-3" aria-label="Toggle theme" id="themeToggleBtnSidebar"><svg id="themeIconSidebar" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5A8.5 8.5 0 1 1 11.5 3a7 7 0 0 0 9.5 9.5z"/></svg></button>
-      <button onclick="logout()" class="flex-1 btn-ghost font-semibold py-2.5 text-xs transition">Sign out</button>
+    <div class="side-foot">
+      <button onclick="switchTab('projectsettings')" id="btn-projectsettings" class="nav-item top"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5l1.6 2.7 3-.7.7 3 2.9 1.4-1.3 2.8 1.6 2.7-2.6 1.7.1 3.1-3.1.2-1.7 2.6-2.8-1.4-2.7 1.4-1.6-2.6-3.1-.3.2-3L2.500 14.600l1.500-2.800L2.800 9l2.800-1.300.8-3 3 .5z"/></svg><span id="lbl-projectsettings">Title settings</span></button>
+      <button onclick="switchTab('settings')" id="btn-settings" class="nav-item top"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg><span id="lbl-settings">Preferences</span></button>
     </div>
   </div>
 
   <div id="mainArea" class="flex-1 flex flex-col overflow-hidden">
-    <div id="mobileTopbar" class="items-center justify-between px-4 py-3 panel border-b" style="border-color: var(--hairline-soft); border-radius: 0;">
-      <button onclick="openMobileSidebar()" class="px-2" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-      <span class="font-display font-bold text-sm" id="mobileTabTitle">Overview</span>
-      <button onclick="toggleTheme()" class="px-2" aria-label="Toggle theme"><svg id="themeIconMobile" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5A8.5 8.5 0 1 1 11.5 3a7 7 0 0 0 9.5 9.5z"/></svg></button>
+    <div id="mobileTopbar">
+      <button onclick="openMobileSidebar()" class="icon-btn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <span class="font-bold truncate" id="mobileTabTitle"></span>
     </div>
-
-    <header class="masthead hidden md:flex shrink-0">
-      <span id="headerProjectName" class="mast-kicker"></span>
-      <h2 id="currentTabTitle" class="mast-title">Overview</h2>
+    <header class="masthead shrink-0">
+      <h1 id="currentTabTitle" class="page-title">Title Overview</h1>
+      <div id="headTabs" class="head-tabs"></div>
     </header>
 
-    <main id="mainContent" class="flex-1 overflow-y-auto p-5 md:p-8 relative" tabindex="-1">
-      <div id="noProjectOverlay" class="absolute inset-0 z-40 flex-col items-center justify-center p-4 hidden" style="background: var(--backdrop);">
-        <h2 class="font-display font-bold text-2xl mb-2">No project yet</h2>
-        <p class="text-sm mb-7" style="color: var(--text-dim);">Create one to get started.</p>
-        <button onclick="showCreateProjectModal()" class="btn-accent font-bold py-3 px-7 transition text-sm">Create a project</button>
-      </div>
-
+    <main id="mainContent" class="flex-1 overflow-y-auto relative" tabindex="-1">
       <!-- OVERVIEW -->
-      <div id="tab-overview" class="tab-content max-w-4xl mx-auto rise">
-        <div class="kpi-strip mb-10">
-          <div><div class="lbl">Players</div><div class="num" id="statPlayers">0</div></div>
-          <div><div class="lbl"><span class="live-dot"></span>Online now</div><div class="num" id="statOnline" style="color: var(--moss-text);">0</div></div>
-          <div><div class="lbl">Currencies</div><div class="num" id="statCurrencies">0</div></div>
-          <div><div class="lbl">Cosmetics</div><div class="num" id="statCosmetics">0</div></div>
+      <div id="tab-overview" class="tab-content">
+        <p id="needsKeyNote" class="note hidden">This title has no Game API key yet, so your game can't connect to it. <button onclick="openTitleKeys()">Generate one</button></p>
+        <div class="ov-tools">
+          <div><label for="ovPeriod">Time period</label>
+            <select id="ovPeriod" class="input-field px-2" onchange="loadOverviewCharts()"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option></select></div>
+          <span id="retentionLine" style="color: var(--text-dim);"></span>
         </div>
-
-        <h3 class="sec-h"><span class="n">01</span>Last 14 days<span class="aside" id="retentionLine"></span></h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-          <figure>
-            <figcaption class="text-xs mb-3" style="color: var(--text-dim);">Active players per day <span style="color: var(--text-faint);">(anyone who sent an event or was seen online)</span></figcaption>
-            <div class="chart" id="chartActive"></div>
-          </figure>
-          <figure>
-            <figcaption class="text-xs mb-3" style="color: var(--text-dim);">New players per day</figcaption>
-            <div class="chart" id="chartNew"></div>
-          </figure>
-        </div>
-
-        <h3 class="sec-h"><span class="n">02</span>Project credentials</h3>
-        <p class="text-xs mb-4" style="color: var(--text-dim);">Your game calls Supabase directly through the RPC functions in <span class="font-mono">supabase_rls_setup.sql</span>, using this project ID plus your Supabase URL and anon key.</p>
-        <div class="keycard p-6 mb-8">
-          <div class="flex flex-col gap-4 relative">
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-widest mb-2" style="color: var(--text-faint);">Project ID</label>
-              <div class="flex gap-2">
-                <input type="text" id="overviewProjId" readonly class="flex-1 p-3 text-sm font-mono input-field" style="color: var(--accent-text);">
-                <button onclick="copyToClipboard('overviewProjId')" class="btn-ghost px-4 text-xs font-bold">Copy</button>
-              </div>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-widest mb-2" style="color: var(--text-faint);">Game API key (for this project)</label>
-              <div id="apiKeyNotGenerated" class="flex flex-col gap-2">
-                <p class="text-xs" style="color: var(--text-dim);">No key yet - generate one before your game can connect. You'll only be able to view it once, right after generating, so copy it somewhere safe.</p>
-                <button onclick="generateApiKey()" class="btn-accent font-bold py-2.5 px-6 text-xs self-start">Generate Game API key</button>
-              </div>
-              <div id="apiKeyGenerated" class="hidden flex flex-col gap-2">
-                <div class="flex gap-2">
-                  <input type="text" readonly value="•••••••••••••••••••••••••••• (hidden - copied once at generation)" class="flex-1 p-3 text-sm font-mono input-field" style="color: var(--text-faint);">
-                  <button onclick="generateApiKey()" class="btn-ghost px-4 text-xs font-bold" style="color: var(--danger-text);">Regenerate</button>
-                </div>
-                <p class="text-[11px]" style="color: var(--text-faint);">Lost it? Regenerating immediately invalidates the old key - any live game builds using it will stop authenticating until updated.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <h3 class="sec-h" style="font-size:18px"><span class="n">03</span>Recently joined</h3>
-            <div class="panel overflow-hidden">
-              <ul id="recentPlayersList" class="divide-y text-sm max-h-64 overflow-y-auto" style="border-color: var(--hairline-soft);">
-                <li class="py-8 text-center text-xs" style="color: var(--text-faint);">No players yet.</li>
-              </ul>
-            </div>
-          </div>
-          <div>
-            <h3 class="sec-h" style="font-size:18px"><span class="n">04</span>Currency in circulation</h3>
-            <div class="panel overflow-hidden">
-              <ul id="overviewCurrencyList" class="divide-y text-sm max-h-64 overflow-y-auto" style="border-color: var(--hairline-soft);">
-                <li class="py-8 text-center text-xs" style="color: var(--text-faint);">No currencies yet.</li>
-              </ul>
-            </div>
-          </div>
+        <div class="ov-grid">
+          <section class="card">
+            <table class="grid-t"><thead><tr><th>Unique users</th><th>Amount</th><th>Change</th></tr></thead>
+              <tbody><tr class="lead"><td id="uuLabel">Last 14 days</td><td id="uuAmount">0</td><td id="uuChange">NA</td></tr></tbody></table>
+            <div class="bignums"><div><b id="uu30">0</b>Last 30 days</div><div><b id="uu1">0</b>Last 24 hours</div><div><b id="statOnline">0</b>Online now</div></div>
+          </section>
+          <section class="card">
+            <table class="grid-t last-open"><thead><tr><th>Title totals</th><th>Amount</th></tr></thead><tbody>
+              <tr class="lead"><td>Players</td><td id="statPlayers">0</td></tr>
+              <tr><td>Currencies</td><td id="statCurrencies">0</td></tr>
+              <tr><td>Catalog items</td><td id="statCosmetics">0</td></tr></tbody></table>
+          </section>
+          <section class="card"><h3 class="card-h">Active players</h3><div class="card-b"><div class="chart" id="chartActive"></div></div></section>
+          <section class="card"><h3 class="card-h">New players</h3><div class="card-b"><div class="chart" id="chartNew"></div></div></section>
+          <section class="card"><h3 class="card-h">Recently joined</h3><ul id="recentPlayersList" class="divide-y max-h-64 overflow-y-auto" style="border-color: var(--hairline-soft);"></ul></section>
+          <section class="card"><h3 class="card-h">Currency in circulation</h3><ul id="overviewCurrencyList" class="divide-y max-h-64 overflow-y-auto" style="border-color: var(--hairline-soft);"></ul></section>
         </div>
       </div>
 
       <!-- PLAYERS -->
       <div id="tab-players" class="tab-content hidden max-w-4xl mx-auto rise">
         <div class="flex flex-col sm:flex-row gap-3 mb-6 panel p-2.5">
-          <input type="text" id="quickFilterInput" oninput="applyQuickFilter()" class="flex-1 p-3 input-field text-sm" placeholder="Search by name, ID, or tag...">
+          <input type="text" id="quickFilterInput" oninput="applyQuickFilter()" class="flex-1 p-3 input-field text-sm" placeholder="Search by name, SSS-ID, role or tag">
           <button onclick="exportPlayersCsv()" class="btn-ghost text-sm px-6 py-3 sm:py-0 font-bold">Export CSV</button>
           <button onclick="showProvisionModal()" class="btn-accent text-sm px-6 py-3 sm:py-0 font-bold">Add manually</button>
         </div>
@@ -573,7 +438,10 @@
             <span id="banBadge" class="hidden text-[10px] font-black px-2.5 py-1 rounded-md tracking-wider" style="background: var(--danger-soft); color: var(--danger-text);">BANNED</span>
           </div>
           <h3 class="font-display font-bold text-2xl mb-1" id="displayName">--</h3>
-          <p class="font-mono text-xs mb-6 inline-block px-3 py-1.5 panel-raised break-all">ID: <span id="displayId"></span></p>
+          <dl class="id-list mb-6">
+            <dt>SSS-ID</dt><dd><span id="displaySssId" class="font-bold"></span><button class="icon-btn" onclick="copyText(sssId(selectedPlayer.id), 'SSS-ID')" aria-label="Copy SSS-ID" title="Copy SSS-ID"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16 7V3H4v14h4"/><path d="M8 7h8l4 4v10H8z"/></svg></button></dd>
+            <dt>Login ID</dt><dd><span id="displayId"></span><button class="icon-btn" onclick="copyText(selectedPlayer.id, 'Login ID')" aria-label="Copy login ID" title="Copy login ID"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16 7V3H4v14h4"/><path d="M8 7h8l4 4v10H8z"/></svg></button></dd>
+          </dl>
 
           <div class="panel-raised p-4 mb-4">
             <h4 class="font-bold mb-3 uppercase text-[10px] tracking-widest" style="color: var(--text-faint);">Currencies</h4>
@@ -706,7 +574,7 @@
 
       <!-- ACTIVITY -->
       <div id="tab-activity" class="tab-content hidden max-w-4xl mx-auto rise">
-        <div class="flex gap-2 mb-4">
+        <div class="hidden">
           <button onclick="setActivityView('audit')" id="activityViewBtnAudit" class="btn-ghost px-3.5 py-2 text-xs font-bold active">Audit log</button>
           <button onclick="setActivityView('events')" id="activityViewBtnEvents" class="btn-ghost px-3.5 py-2 text-xs font-bold">Player events</button>
         </div>
@@ -742,7 +610,7 @@
       <!-- MODERATION -->
       <div id="tab-moderation" class="tab-content hidden max-w-4xl mx-auto rise">
         <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
-          <p class="text-sm max-w-md" style="color: var(--text-dim);">Reports filed in-game with <span class="font-mono">ReportPlayer</span>. Thicker left rule = more reports against the same player.</p>
+          <p class="text-sm max-w-md" style="color: var(--text-dim);">Reports filed in-game with <span class="font-mono">ReportPlayer</span>. A yellow or red edge means several reports against the same player.</p>
           <div class="seg" id="reportFilterSeg">
             <button data-f="open" class="active">Open</button><button data-f="actioned">Actioned</button><button data-f="dismissed">Dismissed</button>
           </div>
@@ -994,18 +862,49 @@
 
       <!-- PROJECT SETTINGS -->
       <div id="tab-projectsettings" class="tab-content hidden max-w-3xl mx-auto rise">
-        <h1 class="font-display font-bold text-2xl mb-7">Project settings</h1>
-        <div class="panel p-6 md:p-8 flex flex-col gap-5 mb-6">
-          <div>
-            <label class="block text-[10px] font-bold uppercase tracking-widest mb-2.5" style="color: var(--text-faint);">Project name</label>
+        <div id="titleGeneral">
+        <div class="panel mb-6">
+          <h3>General</h3>
+          <div class="mb-4">
+            <label for="projSettingNameInput" class="block font-bold mb-1.5">Title name</label>
             <input id="projSettingNameInput" type="text" class="w-full p-3.5 input-field text-sm font-semibold">
           </div>
           <div class="pt-1"><button onclick="saveCurrentProjectSettings()" class="btn-accent font-bold py-3 px-8 text-sm">Save changes</button></div>
         </div>
 
-        <div class="panel p-6 md:p-8 flex flex-col gap-3">
-          <label class="block text-[10px] font-bold uppercase tracking-widest" style="color: var(--text-faint);">Server-only key (admin RPCs - GrantCurrency, TakeCurrency, GrantCosmetic, TakeCosmetic)</label>
-          <p class="text-xs" style="color: var(--danger-text);">This is a completely separate secret from your regular Game API key. Only ever put it in a dedicated server's config/build - never in a player-facing client. Anyone with this key can grant/revoke currency and cosmetics for any player.</p>
+        <div class="p-6 md:p-8 mt-6" style="background: var(--danger-soft); border: 1px solid var(--hairline);">
+          <h3 class="font-bold text-sm mb-1.5" style="color: var(--danger-text);">Delete this title</h3>
+          <p class="text-xs mb-5" style="color: var(--text-dim);">Removes the title, its keys and all of its players. This can't be undone.</p>
+          <button onclick="deleteCurrentProject()" class="btn-danger py-2.5 px-6 text-xs">Delete title</button>
+        </div>
+        </div>
+        <div id="titleKeys" class="hidden">
+        <div class="panel mb-6">
+          <h3>Title ID</h3>
+          <p class="mb-3" style="color: var(--text-dim);">Your game sends this with every call. It isn't secret.</p>
+          <div class="flex gap-2">
+            <input type="text" id="overviewProjId" readonly aria-label="Title ID" class="flex-1 px-3 font-mono input-field">
+            <button onclick="copyTitleId(activeProject)" class="btn-ghost px-4">Copy</button>
+          </div>
+          <p id="oldIdNote" class="hidden mt-3" style="color: var(--text-dim);"></p>
+        </div>
+        <div class="panel mb-6">
+          <h3>Game API key</h3>
+          <div id="apiKeyNotGenerated" class="flex flex-col gap-3">
+            <p style="color: var(--text-dim);">No key yet. Your game needs one to connect. You'll see it once, right after generating it, so copy it somewhere safe.</p>
+            <button onclick="generateApiKey()" class="btn-accent py-2 px-5 self-start">Generate Game API key</button>
+          </div>
+          <div id="apiKeyGenerated" class="hidden flex flex-col gap-3">
+            <div class="flex gap-2">
+              <input type="text" readonly aria-label="Game API key (hidden)" value="•••••••••••••••••••••••• (hidden, shown once when generated)" class="flex-1 px-3 font-mono input-field" style="color: var(--text-faint);">
+              <button onclick="generateApiKey()" class="btn-ghost px-4" style="color: var(--danger-text);">Regenerate</button>
+            </div>
+            <p style="color: var(--text-dim);">Regenerating stops the old key at once. Any game build still using it can't sign in until you update it.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Server-only key</h3>
+          <p class="mb-3" style="color: var(--danger-text);">Only put this on a dedicated server, never in the game players download. Anyone with it can give or take currency and cosmetics (GrantCurrency, TakeCurrency, GrantCosmetic, TakeCosmetic) for any player.</p>
           <div id="serverKeyNotGenerated" class="flex flex-col gap-2">
             <button onclick="generateServerKey()" class="btn-accent font-bold py-2.5 px-6 text-xs self-start">Generate server key</button>
           </div>
@@ -1016,19 +915,14 @@
             </div>
           </div>
         </div>
-        <div class="p-6 md:p-8 mt-6" style="background: var(--danger-soft); border: 1px solid var(--hairline);">
-          <h3 class="font-bold text-sm mb-1.5" style="color: var(--danger-text);">Delete this project</h3>
-          <p class="text-xs mb-5" style="color: var(--text-dim);">Removes the project and its credentials.</p>
-          <button onclick="deleteCurrentProject()" class="btn-danger py-2.5 px-6 text-xs">Delete project</button>
         </div>
       </div>
 
       <!-- PLATFORM (owner only - client-side hide is UX, RLS is the real gate) -->
       <div id="tab-platform" class="tab-content hidden max-w-3xl mx-auto rise">
-        <h1 class="font-display font-bold text-2xl mb-2">Platform</h1>
-        <p class="text-sm mb-7" style="color: var(--text-dim);">Anyone can sign up and manage their own projects. This is where you block abusive accounts.</p>
+        <p class="text-sm mb-7" style="color: var(--text-dim);">Anyone can sign up and manage their own titles. This is where you block abusive accounts.</p>
         <div class="panel p-6 mb-6">
-          <h3 class="font-bold text-sm mb-1.5">Block an account</h3>
+          <h3>Block an account</h3>
           <div class="flex flex-col sm:flex-row gap-3 mt-4">
             <input id="newBannedEmail" type="email" class="flex-1 p-3 input-field text-sm" placeholder="account@email.com">
             <button onclick="banAccount()" class="btn-danger px-7 py-3 sm:py-0 text-sm">Block</button>
@@ -1041,9 +935,8 @@
 
       <!-- SETTINGS -->
       <div id="tab-settings" class="tab-content hidden max-w-2xl mx-auto rise">
-        <h1 class="font-display font-bold text-2xl mb-7">Settings</h1>
         <div class="panel p-6 md:p-8 mb-6">
-          <h3 class="font-bold text-sm mb-4">Appearance</h3>
+          <h3>Appearance</h3>
           <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
             <span class="text-sm" style="color: var(--text-dim);">Theme</span>
             <div class="flex gap-2">
@@ -1075,7 +968,7 @@
           </div>
         </div>
         <div class="panel p-6 md:p-8 mb-6">
-          <h3 class="font-bold text-sm mb-1.5">Account</h3>
+          <h3>Account</h3>
           <p class="text-xs mb-5" style="color: var(--text-dim);" id="accountEmailDisplay">--</p>
           <button onclick="logout()" class="btn-ghost font-bold py-2.5 px-6 text-xs" style="color: var(--danger-text);">Sign out</button>
         </div>
@@ -1086,8 +979,8 @@
 
 <div id="createProjectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: var(--backdrop);" role="dialog" aria-modal="true">
   <div class="panel w-full max-w-sm p-7 rise" >
-    <h3 class="font-display font-bold text-lg mb-5">New project</h3>
-    <input id="newProjName" type="text" class="w-full p-3 mb-6 input-field text-sm" placeholder="Project name">
+    <h3 class="font-display font-bold text-lg mb-5">New title</h3>
+    <input id="newProjName" type="text" class="w-full p-3 mb-6 input-field text-sm" placeholder="Title name">
     <div class="flex gap-3">
       <button onclick="submitCreateProject()" class="flex-1 btn-accent font-bold py-3 text-sm">Create</button>
       <button onclick="closeModal('createProjectModal')" class="btn-ghost px-6 text-sm font-bold">Cancel</button>
@@ -1110,8 +1003,9 @@
 <div id="provisionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: var(--backdrop);" role="dialog" aria-modal="true">
   <div class="panel w-full max-w-sm p-7 rise" >
     <h3 class="font-display font-bold text-lg mb-5">Add a player manually</h3>
-    <input id="provPlayerId" type="text" class="w-full p-3 mb-3 input-field text-sm font-mono" placeholder="Player ID">
+    <input id="provPlayerId" type="text" class="w-full p-3 mb-3 input-field text-sm font-mono" placeholder="Login ID (Epic product user ID)">
     <input id="provPlayerName" type="text" class="w-full p-3 mb-6 input-field text-sm" placeholder="Display name (optional)">
+    <p class="mb-4" style="color: var(--text-dim);">The SSS-ID is made for you.</p>
     <div class="flex gap-3">
       <button onclick="executeProvision()" class="flex-1 btn-accent py-3 text-sm">Add player</button>
       <button onclick="closeModal('provisionModal')" class="btn-ghost px-6 text-sm font-bold">Cancel</button>
@@ -1139,7 +1033,7 @@
 <div id="rolesModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: var(--backdrop);" role="dialog" aria-modal="true">
   <div class="panel w-full max-w-md p-7 rise my-8" >
     <h3 class="font-display font-bold text-lg mb-2">Manage roles</h3>
-    <p class="text-xs mb-5" style="color: var(--text-dim);">Roles are custom per project - add, reorder by rank, or remove them here.</p>
+    <p class="text-xs mb-5" style="color: var(--text-dim);">Roles are custom per title - add, reorder by rank, or remove them here.</p>
     <div id="rolesModalList" class="flex flex-col gap-2 mb-5 max-h-64 overflow-y-auto"></div>
     <div class="panel-raised p-4">
       <h4 class="font-bold mb-3 uppercase text-[10px] tracking-widest" style="color: var(--text-faint);">New role</h4>
@@ -1147,7 +1041,7 @@
       <input id="roleName" type="text" class="w-full p-2.5 mb-2.5 input-field text-sm" placeholder="Role name (e.g. VIP, Beta Tester)">
       <div class="flex gap-2.5 mb-2.5">
         <input id="roleRank" type="number" class="w-full p-2.5 input-field text-sm" placeholder="Rank (higher = more access)" value="0">
-        <input id="roleColor" type="color" class="w-14 p-1 input-field" value="#a2381f" title="Badge color">
+        <input id="roleColor" type="color" class="w-14 p-1 input-field" value="#0078d4" title="Badge color">
       </div>
       <label class="flex items-center gap-2 text-xs font-semibold mb-3" style="color: var(--text-dim);">
         <input type="checkbox" id="roleIsDefault"> Default role for new players
@@ -1187,22 +1081,22 @@ let pendingRevealTarget = null;
 // I18N
 // =========================================================================
 const STRINGS = {
-  en: { overview: "Overview", players: "Players", currencies: "Currencies", catalog: "Catalog", activity: "Activity", project: "Project", platform: "Platform", settings: "Settings" },
-  es: { overview: "Resumen", players: "Jugadores", currencies: "Monedas", catalog: "Catálogo", activity: "Actividad", project: "Proyecto", platform: "Plataforma", settings: "Ajustes" },
-  fr: { overview: "Aperçu", players: "Joueurs", currencies: "Monnaies", catalog: "Catalogue", activity: "Activité", project: "Projet", platform: "Plateforme", settings: "Paramètres" },
-  de: { overview: "Übersicht", players: "Spieler", currencies: "Währungen", catalog: "Katalog", activity: "Aktivität", project: "Projekt", platform: "Plattform", settings: "Einstellungen" },
-  pt: { overview: "Visão geral", players: "Jogadores", currencies: "Moedas", catalog: "Catálogo", activity: "Atividade", project: "Projeto", platform: "Plataforma", settings: "Configurações" },
-  ja: { overview: "概要", players: "プレイヤー", currencies: "通貨", catalog: "カタログ", activity: "アクティビティ", project: "プロジェクト", platform: "プラットフォーム", settings: "設定" },
-  it: { overview: "Panoramica", players: "Giocatori", currencies: "Valute", catalog: "Catalogo", activity: "Attività", project: "Progetto", platform: "Piattaforma", settings: "Impostazioni" },
-  ru: { overview: "Обзор", players: "Игроки", currencies: "Валюты", catalog: "Каталог", activity: "Активность", project: "Проект", platform: "Платформа", settings: "Настройки" },
-  ko: { overview: "개요", players: "플레이어", currencies: "화폐", catalog: "카탈로그", activity: "활동", project: "프로젝트", platform: "플랫폼", settings: "설정" },
-  zh: { overview: "概览", players: "玩家", currencies: "货币", catalog: "目录", activity: "活动", project: "项目", platform: "平台", settings: "设置" },
-  nl: { overview: "Overzicht", players: "Spelers", currencies: "Valuta", catalog: "Catalogus", activity: "Activiteit", project: "Project", platform: "Platform", settings: "Instellingen" },
-  pl: { overview: "Przegląd", players: "Gracze", currencies: "Waluty", catalog: "Katalog", activity: "Aktywność", project: "Projekt", platform: "Platforma", settings: "Ustawienia" },
-  tr: { overview: "Genel bakış", players: "Oyuncular", currencies: "Paralar", catalog: "Katalog", activity: "Etkinlik", project: "Proje", platform: "Platform", settings: "Ayarlar" },
-  vi: { overview: "Tổng quan", players: "Người chơi", currencies: "Tiền tệ", catalog: "Danh mục", activity: "Hoạt động", project: "Dự án", platform: "Nền tảng", settings: "Cài đặt" },
-  hi: { overview: "अवलोकन", players: "खिलाड़ी", currencies: "मुद्राएँ", catalog: "सूची", activity: "गतिविधि", project: "प्रोजेक्ट", platform: "प्लेटफ़ॉर्म", settings: "सेटिंग्स" },
-  id: { overview: "Ringkasan", players: "Pemain", currencies: "Mata uang", catalog: "Katalog", activity: "Aktivitas", project: "Proyek", platform: "Platform", settings: "Pengaturan" },
+  en: { overview: "Title Overview", players: "Players", currencies: "Currencies", catalog: "Catalog", activity: "Audit History", project: "Title settings", platform: "Platform", settings: "Preferences" },
+  es: { overview: "Resumen", players: "Jugadores", currencies: "Monedas", catalog: "Catálogo", activity: "Actividad", project: "Título", platform: "Plataforma", settings: "Ajustes" },
+  fr: { overview: "Aperçu", players: "Joueurs", currencies: "Monnaies", catalog: "Catalogue", activity: "Activité", project: "Titre", platform: "Plateforme", settings: "Paramètres" },
+  de: { overview: "Übersicht", players: "Spieler", currencies: "Währungen", catalog: "Katalog", activity: "Aktivität", project: "Titel", platform: "Plattform", settings: "Einstellungen" },
+  pt: { overview: "Visão geral", players: "Jogadores", currencies: "Moedas", catalog: "Catálogo", activity: "Atividade", project: "Título", platform: "Plataforma", settings: "Configurações" },
+  ja: { overview: "概要", players: "プレイヤー", currencies: "通貨", catalog: "カタログ", activity: "アクティビティ", project: "タイトル", platform: "プラットフォーム", settings: "設定" },
+  it: { overview: "Panoramica", players: "Giocatori", currencies: "Valute", catalog: "Catalogo", activity: "Attività", project: "Titolo", platform: "Piattaforma", settings: "Impostazioni" },
+  ru: { overview: "Обзор", players: "Игроки", currencies: "Валюты", catalog: "Каталог", activity: "Активность", project: "Тайтл", platform: "Платформа", settings: "Настройки" },
+  ko: { overview: "개요", players: "플레이어", currencies: "화폐", catalog: "카탈로그", activity: "활동", project: "타이틀", platform: "플랫폼", settings: "설정" },
+  zh: { overview: "概览", players: "玩家", currencies: "货币", catalog: "目录", activity: "活动", project: "游戏", platform: "平台", settings: "设置" },
+  nl: { overview: "Overzicht", players: "Spelers", currencies: "Valuta", catalog: "Catalogus", activity: "Activiteit", project: "Titel", platform: "Platform", settings: "Instellingen" },
+  pl: { overview: "Przegląd", players: "Gracze", currencies: "Waluty", catalog: "Katalog", activity: "Aktywność", project: "Tytuł", platform: "Platforma", settings: "Ustawienia" },
+  tr: { overview: "Genel bakış", players: "Oyuncular", currencies: "Paralar", catalog: "Katalog", activity: "Etkinlik", project: "Oyun", platform: "Platform", settings: "Ayarlar" },
+  vi: { overview: "Tổng quan", players: "Người chơi", currencies: "Tiền tệ", catalog: "Danh mục", activity: "Hoạt động", project: "Trò chơi", platform: "Nền tảng", settings: "Cài đặt" },
+  hi: { overview: "अवलोकन", players: "खिलाड़ी", currencies: "मुद्राएँ", catalog: "सूची", activity: "गतिविधि", project: "टाइटल", platform: "प्लेटफ़ॉर्म", settings: "सेटिंग्स" },
+  id: { overview: "Ringkasan", players: "Pemain", currencies: "Mata uang", catalog: "Katalog", activity: "Aktivitas", project: "Judul", platform: "Platform", settings: "Pengaturan" },
 };
 let currentLang = localStorage.getItem("cvr_lang") || "en";
 function t(key) { return (STRINGS[currentLang] && STRINGS[currentLang][key]) || STRINGS.en[key] || key; }
@@ -1226,7 +1120,7 @@ const SUN_PATH = "M12 4v2M12 18v2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4
 const MOON_PATH = "M21 12.5A8.5 8.5 0 1 1 11.5 3a7 7 0 0 0 9.5 9.5z";
 function setTheme(mode) {
   document.documentElement.setAttribute("data-theme", mode);
-  localStorage.setItem("cvr_theme", mode);
+  localStorage.setItem("aprenas_theme", mode);
   const path = mode === "light" ? SUN_PATH : MOON_PATH;
   ["themeIconSidebar", "themeIconMobile"].forEach((id) => { const el = document.getElementById(id); if (el) el.setAttribute("d", path); });
   ["themeBtnDark", "themeBtnSuperdark", "themeBtnLight"].forEach((id) => document.getElementById(id).classList.remove("active"));
@@ -1237,7 +1131,7 @@ function toggleTheme() {
   setTheme(cur === "light" ? "dark" : "light");
 }
 (function initAppearance() {
-  setTheme(localStorage.getItem("cvr_theme") || "dark");
+  setTheme(localStorage.getItem("aprenas_theme") || "light");
 })();
 
 // =========================================================================
@@ -1353,38 +1247,133 @@ function closeModal(id) { const el = document.getElementById(id); if (el) el.cla
 // =========================================================================
 // PROJECTS
 // =========================================================================
+// The Title ID is projects.id. New titles get a short one (e.g. 13E0B5).
+// Titles made before that have a long "proj_..." id, which their players,
+// currencies and game builds all point at, so it stays the working id and
+// only its first six characters are shown.
+function newTitleId() {
+  return [...crypto.getRandomValues(new Uint8Array(3))].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+const isShortId = (id) => /^[0-9A-F]{5,6}$/.test(id);
+const titleCode = (p) => isShortId(p.id) ? p.id : p.id.replace(/^proj_/, "").slice(0, 6).toUpperCase();
+async function copyTitleId(p) {
+  try { await navigator.clipboard.writeText(p.id); }
+  catch { showToast("Couldn't copy. Open Title settings > API keys and copy it there.", true); return; }
+  showToast(isShortId(p.id) ? `Copied ${p.id}` : "Copied the full ID. This older title needs all of it in the game.");
+}
+
+// A four-fold pattern drawn from the id, so each title has its own icon.
+function titleIcon(id, size) {
+  let h = 2166136261;
+  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const hue = h % 360, dark = `hsl(${hue} 50% 52%)`, light = `hsl(${hue} 55% 80%)`;
+  const corner = ["M0 0h10v10z", "M0 0h10L0 10z", "M0 0h10v10H0z", "M5 0l5 5-5 5-5-5z"][(h >>> 9) & 3];
+  const edgeA = ["M10 0h10v10z", "M10 0h10L10 10z", "M10 10h10L15 0z", "M10 0l10 5-10 5z"][(h >>> 12) & 3];
+  const edgeB = ["M0 10v10h10z", "M0 10h10L0 20z", "M10 10v10L0 15z", "M0 10l5 10 5-10z"][(h >>> 15) & 3];
+  const mid = ["M13 13h4v4h-4z", "M12 12h8v8z", "M20 12v8h-8z", "M15 11l4 4-4 4-4-4z"][(h >>> 18) & 3];
+  const quarter = `<path d="${corner}" fill="${dark}"/><path d="${edgeA}${edgeB}" fill="${light}"/><path d="${mid}" fill="${dark}"/>`;
+  return `<svg class="identicon" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">${[0, 90, 180, 270].map((r) => `<g transform="rotate(${r} 20 20)">${quarter}</g>`).join("")}</svg>`;
+}
+
+const titlePlayerCounts = {};
 async function loadProjects() {
   const { data, error } = await client.from("projects").select("*").order("created_at", { ascending: true });
+  if (error) showToast("Couldn't load your titles. Reload to try again.", true);
   projectsArray = data || [];
-  renderProjectsSidebar();
-  if (projectsArray.length > 0) { if (!activeProject) selectProject(projectsArray[0]); }
-  else {
-    activeProject = null;
-    document.getElementById("noProjectOverlay").classList.remove("hidden");
-    document.getElementById("noProjectOverlay").classList.add("flex");
-  }
+  showStudioPage();
 }
+async function showStudioPage() {
+  closeMobileSidebar();
+  document.getElementById("studioPage").classList.remove("hidden");
+  renderProjectsSidebar();
+  await Promise.all(projectsArray.map(async (p) => {
+    const { count, error } = await client.from("players").select("id", { count: "exact", head: true }).eq("project_id", p.id);
+    if (!error) titlePlayerCounts[p.id] = count || 0;
+  }));
+  renderProjectsSidebar();
+}
+// Draws the title cards on the start page.
 function renderProjectsSidebar() {
   const cont = document.getElementById("projectsListContainer");
+  const q = document.getElementById("titleSearch").value.trim().toLowerCase();
+  const shown = projectsArray.filter((p) => !q || p.name.toLowerCase().includes(q) || titleCode(p).toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
+  document.getElementById("titlesHeading").innerText = `Titles (${projectsArray.length})`;
   cont.innerHTML = "";
-  if (projectsArray.length === 0) { cont.innerHTML = `<p class="text-[10px] italic px-2" style="color: var(--text-faint);">No projects yet.</p>`; return; }
-  projectsArray.forEach((p) => {
-    const isSel = activeProject && activeProject.id === p.id;
-    const btn = document.createElement("button");
-    btn.className = "w-full text-left p-2.5 flex items-center gap-2.5 text-xs font-bold transition";
-    btn.style.cssText = isSel ? "background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--hairline);" : "color: var(--text-dim); border: 1px solid transparent;";
-    btn.onclick = () => { selectProject(p); closeMobileSidebar(); };
-    btn.innerHTML = `<span class="truncate">${escapeHtml(p.name)}</span>`;
-    cont.appendChild(btn);
+  if (!shown.length) {
+    cont.innerHTML = `<p style="color: var(--text-dim);">${projectsArray.length ? "No title matches that name or ID." : "No titles yet. Select New title to make your first one."}</p>`;
+    return;
+  }
+  shown.forEach((p) => {
+    const n = titlePlayerCounts[p.id];
+    const card = document.createElement("div");
+    card.className = "title-card";
+    card.innerHTML = `
+      <div class="top">${titleIcon(p.id, 50)}
+        <div class="min-w-0 flex-1"><button class="open">${escapeHtml(p.name)}</button>
+          <div class="title-code">${escapeHtml(titleCode(p))}<button class="copy icon-btn" aria-label="Copy Title ID" title="Copy Title ID"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16 7V3H4v14h4"/><path d="M8 7h8l4 4v10H8z"/></svg></button></div></div>
+        <div class="menu"><button class="more icon-btn" aria-label="More options" aria-haspopup="true">&middot;&middot;&middot;</button></div>
+      </div>
+      <div class="bottom"><span>${n === undefined ? "&nbsp;" : `${n.toLocaleString()} ${n === 1 ? "player" : "players"}`}</span>
+        <span class="badge ${p.api_key_hash ? "" : "warn"}">${p.api_key_hash ? "API key set" : "No API key"}</span></div>`;
+    card.querySelector(".open").onclick = () => selectProject(p);
+    card.querySelector(".copy").onclick = () => copyTitleId(p);
+    card.querySelector(".more").onclick = (e) => { e.stopPropagation(); toggleTitleMenu(e.currentTarget.parentElement, p); };
+    cont.appendChild(card);
   });
 }
+function toggleTitleMenu(menu, p) {
+  const open = menu.querySelector(".menu-pop");
+  document.querySelectorAll(".menu-pop").forEach((m) => m.remove());
+  if (open) return;
+  const pop = document.createElement("div");
+  pop.className = "menu-pop";
+  [["Open", () => selectProject(p)], ["Title settings", () => { selectProject(p); switchTab("projectsettings"); }], ["API keys", () => { selectProject(p); openTitleKeys(); }], ["Copy Title ID", () => copyTitleId(p)]].forEach(([label, fn]) => {
+    const b = document.createElement("button");
+    b.innerText = label;
+    b.onclick = () => { pop.remove(); fn(); };
+    pop.appendChild(b);
+  });
+  menu.closest(".title-card").style.zIndex = 2;
+  menu.appendChild(pop);
+}
+document.addEventListener("click", () => {
+  document.querySelectorAll(".menu-pop").forEach((m) => { m.closest(".title-card").style.zIndex = ""; m.remove(); });
+});
+
+function toggleNavGroup(btn) { btn.setAttribute("aria-expanded", btn.getAttribute("aria-expanded") === "true" ? "false" : "true"); }
+
+// Tabs under the page heading, for the pages that have more than one view.
+function renderHeadTabs(tabId, current) {
+  const sets = {
+    overview: [["Overview", () => {}], ["Event Monitor", () => { switchTab("activity"); setActivityView("events"); renderHeadTabs("activity", 1); }]],
+    activity: [["Audit log", () => setActivityView("audit")], ["Event Monitor", () => setActivityView("events")]],
+    projectsettings: [["General", () => showTitleSettings("general")], ["API keys", () => showTitleSettings("keys")]],
+  };
+  const box = document.getElementById("headTabs");
+  box.innerHTML = "";
+  if (current === undefined) current = tabId === "activity" && document.getElementById("activityViewBtnEvents").classList.contains("active") ? 1 : 0;
+  (sets[tabId] || []).forEach(([label, fn], i) => {
+    const b = document.createElement("button");
+    b.innerText = label;
+    b.className = i === current ? "active" : "";
+    b.onclick = () => { if (i !== current) { renderHeadTabs(tabId, i); fn(); } };
+    box.appendChild(b);
+  });
+}
+function showTitleSettings(view) {
+  document.getElementById("titleGeneral").classList.toggle("hidden", view !== "general");
+  document.getElementById("titleKeys").classList.toggle("hidden", view !== "keys");
+}
+function openTitleKeys() { switchTab("projectsettings"); renderHeadTabs("projectsettings", 1); showTitleSettings("keys"); }
+
 function selectProject(proj) {
   activeProject = proj;
-  document.getElementById("noProjectOverlay").classList.add("hidden");
-  document.getElementById("noProjectOverlay").classList.remove("flex");
-  renderProjectsSidebar();
+  document.getElementById("studioPage").classList.add("hidden");
   document.getElementById("overviewProjId").value = proj.id;
+  document.getElementById("oldIdNote").classList.toggle("hidden", isShortId(proj.id));
+  document.getElementById("oldIdNote").innerText = `The console shows this as ${titleCode(proj)}. This title was made before short IDs, so the game still needs the full one above.`;
   const hasKey = !!proj.api_key_hash;
+  document.getElementById("needsKeyNote").classList.toggle("hidden", hasKey);
   document.getElementById("apiKeyNotGenerated").classList.toggle("hidden", hasKey);
   document.getElementById("apiKeyGenerated").classList.toggle("hidden", !hasKey);
   const hasServerKey = !!proj.server_key_hash;
@@ -1392,6 +1381,8 @@ function selectProject(proj) {
   document.getElementById("serverKeyGenerated").classList.toggle("hidden", !hasServerKey);
   document.getElementById("projSettingNameInput").value = proj.name;
   document.getElementById("headerProjectName").innerText = proj.name;
+  document.getElementById("sideTitleCode").innerText = titleCode(proj);
+  document.getElementById("sideIcon").innerHTML = titleIcon(proj.id, 42);
   segmentsArray = []; statsByPlayer = null; openGroupId = null; openSegmentId = null;
   switchTab("overview");
   fetchProjectData();
@@ -1403,22 +1394,27 @@ async function submitCreateProject() {
   const name = document.getElementById("newProjName").value.trim();
   if (!name) return;
   const newProj = {
-    id: `proj_${crypto.randomUUID().replace(/-/g, "")}`,
+    id: newTitleId(),
     owner_email: currentUser.email,
     name,
     logo: "",
     endpoint: `${SUPABASE_URL}/rest/v1/rpc/`,
   };
-  const { data, error } = await client.from("projects").insert([newProj]).select();
+  let { data, error } = await client.from("projects").insert([newProj]).select();
+  // Short IDs can clash with a title that already exists; the primary key catches it.
+  for (let i = 0; i < 5 && error && error.code === "23505"; i++) {
+    newProj.id = newTitleId();
+    ({ data, error } = await client.from("projects").insert([newProj]).select());
+  }
   closeModal("createProjectModal");
   document.getElementById("newProjName").value = "";
-  if (!error && data) { projectsArray.push(data[0]); selectProject(data[0]); showToast("Project created."); }
-  else showToast("Couldn't create the project.", true);
+  if (!error && data) { projectsArray.push(data[0]); selectProject(data[0]); showToast("Title created."); }
+  else showToast("Couldn't create the title.", true);
 }
 async function saveCurrentProjectSettings() {
   const name = document.getElementById("projSettingNameInput").value.trim();
   const { error } = await client.from("projects").update({ name }).eq("id", activeProject.id);
-  if (!error) { activeProject.name = name; renderProjectsSidebar(); showToast("Saved."); }
+  if (!error) { activeProject.name = name; document.getElementById("headerProjectName").innerText = name; renderProjectsSidebar(); showToast("Saved."); }
 }
 async function generateApiKey() {
   if (activeProject.api_key_hash) {
@@ -1427,6 +1423,7 @@ async function generateApiKey() {
   const { data, error } = await client.rpc("regenerate_project_api_key", { p_project_id: activeProject.id });
   if (error) { showToast("Couldn't generate a new key.", true); return; }
   activeProject.api_key_hash = "set";
+  document.getElementById("needsKeyNote").classList.add("hidden");
   await logAudit(document.getElementById("apiKeyGenerated").classList.contains("hidden") ? "generate_api_key" : "regenerate_api_key", {});
   pendingRevealTarget = "game";
   document.getElementById("apiKeyRevealInput").value = data;
@@ -1468,9 +1465,9 @@ async function deleteCurrentProject() {
   if (!error) {
     projectsArray = projectsArray.filter((p) => p.id !== activeProject.id);
     activeProject = null;
-    showToast("Project deleted.");
+    showToast("Title deleted.");
     loadProjects();
-  }
+  } else showToast("Couldn't delete the title. If it has Title Data, remove those keys first.", true);
 }
 
 // =========================================================================
@@ -1479,11 +1476,18 @@ async function deleteCurrentProject() {
 function switchTab(tabId) {
   document.querySelectorAll(".tab-content").forEach((el) => el.classList.add("hidden"));
   document.getElementById(`tab-${tabId}`).classList.remove("hidden");
-  const titles = { overview: "Overview", players: "Players", currencies: "Currencies", cosmetics: "Catalog", titledata: "Title Data", activity: "Activity", leaderboards: "Leaderboards", projectsettings: "Project settings", platform: "Platform", settings: "Settings", moderation: "Moderation", news: "News", codes: "Codes", segments: "Segments", groups: "Groups", stores: "Stores & bundles", droptables: "Drop tables", experiments: "Experiments", automation: "Automation" };
+  const titles = { overview: "Title Overview", players: "Players", currencies: "Currencies", cosmetics: "Catalog", titledata: "Title Data", activity: "Audit History", leaderboards: "Leaderboards", projectsettings: "Title settings", platform: "Platform", settings: "Preferences", moderation: "Player Reports", news: "Title News", codes: "Codes", segments: "Segments", groups: "Groups", stores: "Stores & bundles", droptables: "Drop tables", experiments: "Experiments", automation: "Scheduled Tasks" };
   document.getElementById("currentTabTitle").innerText = titles[tabId];
   document.getElementById("mobileTabTitle").innerText = titles[tabId];
-  document.querySelectorAll("#mainNav button").forEach((b) => b.classList.remove("active"));
-  document.getElementById(`btn-${tabId}`).classList.add("active");
+  document.querySelectorAll("#sidebar .nav-item").forEach((b) => b.classList.remove("active"));
+  const navBtn = document.getElementById(`btn-${tabId}`);
+  navBtn.classList.add("active");
+  const sub = navBtn.closest(".nav-sub");
+  if (sub) sub.previousElementSibling.setAttribute("aria-expanded", "true");
+  navBtn.scrollIntoView({ block: "nearest" });
+  closeMobileSidebar();
+  if (tabId === "projectsettings") showTitleSettings("general");
+  renderHeadTabs(tabId);
   if (tabId === "platform") loadBannedUsers();
   if (tabId === "activity") setActivityView(document.getElementById("activityViewBtnEvents").classList.contains("active") ? "events" : "audit");
   if (tabId === "leaderboards") loadLeaderboardStatChips();
@@ -1499,12 +1503,30 @@ function switchTab(tabId) {
     if (tabId === "experiments") loadExperiments();
     if (tabId === "automation") { loadTasks(); loadWebhooks(); }
   }
+  document.getElementById("mainContent").scrollTop = 0;
   document.getElementById("mainContent").focus();
 }
 
 // =========================================================================
 // DATA FETCH
 // =========================================================================
+// SSS-ID: the short player ID people see, e.g. 9C41F07A2B6E35D8.
+// It is the first 16 hex digits of SHA-256("<Title ID>:<player id>"), so it
+// never changes and the game or the database can work out the same one.
+// Queries still use players.id. It is a label, not a login or a secret.
+const sssIds = new Map();
+async function addSssIds(players) {
+  await Promise.all(players.filter((p) => !sssIds.has(p.id)).map(async (p) => {
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${p.project_id}:${p.id}`));
+    sssIds.set(p.id, [...new Uint8Array(hash)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase());
+  }));
+}
+const sssId = (playerId) => sssIds.get(playerId) || playerId || "unknown";
+async function copyText(text, what) {
+  try { await navigator.clipboard.writeText(text); showToast(`${what} copied.`); }
+  catch { showToast(`Couldn't copy. Select the ${what} and copy it by hand.`, true); }
+}
+
 async function fetchProjectData() {
   if (!activeProject) return;
   const [pRes, cRes, curRes, roleRes] = await Promise.all([
@@ -1513,6 +1535,7 @@ async function fetchProjectData() {
     client.from("currencies").select("*").eq("project_id", activeProject.id),
     client.from("project_roles").select("*").eq("project_id", activeProject.id).order("rank", { ascending: true }),
   ]);
+  await addSssIds(pRes.data || []);
   fullPlayerCache = pRes.data || [];
   globalCatalog = cRes.data || [];
   currenciesArray = curRes.data || [];
@@ -1526,7 +1549,7 @@ async function fetchProjectData() {
     });
     p.ownedCosmeticIds = new Set((p.player_cosmetics || []).map((pc) => pc.cosmetic_id));
   });
-  document.getElementById("statPlayers").innerText = fullPlayerCache.length;
+  document.getElementById("statPlayers").innerText = document.getElementById("sidePlayers").innerText = fullPlayerCache.length;
   document.getElementById("statCurrencies").innerText = currenciesArray.length;
   document.getElementById("statCosmetics").innerText = globalCatalog.length;
   recomputeOnlineCount();
@@ -1661,8 +1684,9 @@ function subscribeToPlayerUpdates(projectId) {
         const merged = { ...(idx >= 0 ? fullPlayerCache[idx] : {}), ...payload.new };
         merged.balances = (idx >= 0 ? fullPlayerCache[idx].balances : {}) || {};
         if (idx >= 0) fullPlayerCache[idx] = merged; else fullPlayerCache.push(merged);
+        if (!sssIds.has(merged.id)) addSssIds([merged]).then(renderAllPlayers);
       }
-      document.getElementById("statPlayers").innerText = fullPlayerCache.length;
+      document.getElementById("statPlayers").innerText = document.getElementById("sidePlayers").innerText = fullPlayerCache.length;
       recomputeOnlineCount();
       renderAllPlayers();
       if (selectedPlayer && payload.new && selectedPlayer.id === payload.new.id) openPlayerDrawer(selectedPlayer.id, true);
@@ -1682,15 +1706,20 @@ function renderAllPlayers() {
     const roleBadge = p.role && p.role !== "user" ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded ml-2.5 uppercase" style="background: ${roleInfo && roleInfo.color ? roleInfo.color + "26" : "var(--accent-soft)"}; color: ${roleInfo && roleInfo.color ? roleInfo.color : "var(--accent-text)"};">${escapeHtml(p.role)}</span>` : "";
     const li = document.createElement("li");
     li.className = "py-3.5 px-4 sm:px-5 flex justify-between items-center cursor-pointer hover:bg-black/5 transition gap-3";
+    li.dataset.pid = p.id;
     li.onclick = () => openPlayerDrawer(p.id);
     li.innerHTML = `<span class="flex items-center min-w-0"><span class="font-semibold truncate">${escapeHtml(p.name)}</span>${roleBadge}${banned}</span>
-      <span class="text-[10px] font-mono px-2 py-1 panel-raised shrink-0 hidden sm:inline-block">${escapeHtml(p.id.slice(0, 14))}…</span>`;
+      <span class="font-mono shrink-0" style="color: var(--text-dim); font-size: 13px;">${escapeHtml(sssId(p.id))}</span>`;
     list.appendChild(li);
   });
+  applyQuickFilter();
 }
 function applyQuickFilter() {
-  const val = document.getElementById("quickFilterInput").value.toLowerCase();
-  document.querySelectorAll("#allList li").forEach((li) => li.classList.toggle("hidden", !li.innerText.toLowerCase().includes(val)));
+  const q = document.getElementById("quickFilterInput").value.trim().toLowerCase();
+  document.querySelectorAll("#allList li[data-pid]").forEach((li) => {
+    const p = fullPlayerCache.find((x) => x.id === li.dataset.pid);
+    li.classList.toggle("hidden", !!q && !(p && [p.name, sssId(p.id), p.id, p.role, ...(p.tags || [])].some((v) => String(v || "").toLowerCase().includes(q))));
+  });
 }
 
 function openPlayerDrawer(pid) {
@@ -1700,6 +1729,7 @@ function openPlayerDrawer(pid) {
   document.getElementById("playerDrawer").classList.remove("hidden");
   document.getElementById("playerDrawerBackdrop").classList.remove("hidden");
   document.getElementById("displayName").innerText = p.name;
+  document.getElementById("displaySssId").innerText = sssId(p.id);
   document.getElementById("displayId").innerText = p.id;
   document.getElementById("banBadge").classList.toggle("hidden", !p.is_banned);
   document.getElementById("banToggleBtn").innerText = p.is_banned ? "Unban player" : "Ban player";
@@ -1901,9 +1931,9 @@ function exportPlayersCsv() {
   if (!activeProject) return;
   if (fullPlayerCache.length === 0) { showToast("No players to export.", true); return; }
   const currencyCols = currenciesArray.map((c) => c.name);
-  const header = ["id", "name", "role", "is_banned", "tags", "last_seen", "created_at", ...currencyCols];
+  const header = ["sss_id", "id", "name", "role", "is_banned", "tags", "last_seen", "created_at", ...currencyCols];
   const rows = fullPlayerCache.map((p) => [
-    p.id, p.name, p.role, p.is_banned, (p.tags || []).join("|"), p.last_seen, p.created_at,
+    sssId(p.id), p.id, p.name, p.role, p.is_banned, (p.tags || []).join("|"), p.last_seen, p.created_at,
     ...currenciesArray.map((c) => (p.balances && p.balances[c.id]) || 0),
   ]);
   const csv = [header, ...rows].map((row) => row.map(csvEscape).join(",")).join("\n");
@@ -2126,7 +2156,7 @@ async function loadAuditLog() {
   const list = document.getElementById("activityList");
   const log = data || [];
   list.innerHTML = log.length
-    ? log.map((e) => `<li class="py-3 px-5 text-xs"><span style="color: var(--text-faint);">${new Date(e.ts).toLocaleString()}</span> · <span class="font-bold" style="color: var(--accent-text);">${escapeHtml(e.actor)}</span> ${escapeHtml(e.action)} ${escapeHtml(JSON.stringify(e.meta || {}))}</li>`).join("")
+    ? log.map((e) => `<li class="py-3 px-5 text-xs"><span style="color: var(--text-faint);">${new Date(e.ts).toLocaleString()}</span> · <span class="font-bold" style="color: var(--accent-text);">${escapeHtml(e.actor)}</span> ${escapeHtml(e.action)} ${escapeHtml(JSON.stringify(e.meta && e.meta.player ? { ...e.meta, player: sssId(e.meta.player) } : e.meta || {}))}</li>`).join("")
     : `<li class="py-10 text-center font-medium not-italic font-sans" style="color: var(--text-faint);">No activity recorded yet.</li>`;
 }
 async function loadPlayerEvents() {
@@ -2135,7 +2165,7 @@ async function loadPlayerEvents() {
   const list = document.getElementById("playerEventsList");
   const events = data || [];
   list.innerHTML = events.length
-    ? events.map((e) => `<li class="py-3 px-5 text-xs"><span style="color: var(--text-faint);">${new Date(e.ts).toLocaleString()}</span> · <span class="font-bold" style="color: var(--moss-text);">${escapeHtml(e.player_id || "unknown")}</span> ${escapeHtml(e.event_name)} ${escapeHtml(JSON.stringify(e.data || {}))}</li>`).join("")
+    ? events.map((e) => `<li class="py-3 px-5 text-xs"><span style="color: var(--text-faint);">${new Date(e.ts).toLocaleString()}</span> · <span class="font-bold" style="color: var(--moss-text);">${escapeHtml(e.player_id ? playerName(e.player_id) : "unknown")}</span> <span style="color: var(--text-dim);">${escapeHtml(e.player_id ? sssId(e.player_id) : "")}</span> ${escapeHtml(e.event_name)} ${escapeHtml(JSON.stringify(e.data || {}))}</li>`).join("")
     : `<li class="py-10 text-center font-medium not-italic font-sans" style="color: var(--text-faint);">No player events recorded yet.</li>`;
 }
 function setActivityView(view) {
@@ -2177,7 +2207,7 @@ async function loadLeaderboard() {
   const nameById = Object.fromEntries(fullPlayerCache.map((p) => [p.id, p.name]));
   list.innerHTML = rows.map((r, i) => `
     <li class="py-3 px-5 flex items-center justify-between text-sm">
-      <span class="flex items-center gap-3"><span class="font-mono font-bold w-6 text-right" style="color: var(--text-faint);">${i + 1}</span> ${escapeHtml(nameById[r.player_id] || r.player_id)}</span>
+      <span class="flex items-center gap-3"><span class="font-mono font-bold w-6 text-right" style="color: var(--text-faint);">${i + 1}</span> ${escapeHtml(nameById[r.player_id] || r.player_id)} <span class="font-mono" style="color: var(--text-dim); font-size: 13px;">${escapeHtml(sssId(r.player_id))}</span></span>
       <span class="font-mono font-bold" style="color: var(--accent-text);">${r.value}</span>
     </li>`).join("");
 }
@@ -2259,6 +2289,7 @@ async function loadReports() {
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-baseline gap-x-2">
           <button class="open-target font-semibold hover:underline">${escapeHtml(playerName(r.target_id))}</button>
+          <span class="font-mono" style="color: var(--text-dim); font-size: 13px;">${escapeHtml(sssId(r.target_id))}</span>
           ${n > 1 ? `<span class="text-[10px] font-mono font-bold" style="color: var(--danger-text);">×${n}</span>` : ""}
           ${target && target.is_banned ? `<span class="text-[9px] font-black tracking-wider" style="color: var(--danger-text);">BANNED</span>` : ""}
           <span class="text-[11px] font-mono ml-auto" style="color: var(--text-faint);">${fmtWhen(r.created_at)}</span>
@@ -2554,52 +2585,62 @@ function wireSeg(segId, onPick) {
 function dayKey(d) { const x = new Date(d); return `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`; }
 async function loadOverviewCharts() {
   if (!activeProject) return;
-  const days = [];
-  const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - 13);
-  for (let i = 0; i < 14; i++) { const d = new Date(start); d.setDate(start.getDate() + i); days.push(d); }
-  const newBy = {}, activeBy = {};
-  days.forEach((d) => { newBy[dayKey(d)] = 0; activeBy[dayKey(d)] = new Set(); });
-
-  fullPlayerCache.forEach((p) => {
-    if (p.created_at && newBy[dayKey(p.created_at)] !== undefined) newBy[dayKey(p.created_at)]++;
-    if (p.last_seen && activeBy[dayKey(p.last_seen)]) activeBy[dayKey(p.last_seen)].add(p.id);
-  });
+  const titleId = activeProject.id;
+  const periodEl = document.getElementById("ovPeriod");
+  const days = +periodEl.value, HOUR = 3600e3, DAY = 24 * HOUR, now = Date.now();
   const { data: ev } = await client.from("player_events").select("player_id, ts")
-    .eq("project_id", activeProject.id).gte("ts", start.toISOString()).not("player_id", "is", null).limit(20000);
-  const seenOn = {}; // playerId -> Set(dayKey)
-  (ev || []).forEach((e) => {
-    const k = dayKey(e.ts);
-    if (activeBy[k]) activeBy[k].add(e.player_id);
-    (seenOn[e.player_id] = seenOn[e.player_id] || new Set()).add(k);
-  });
+    .eq("project_id", titleId).gte("ts", new Date(now - 60 * DAY).toISOString()).not("player_id", "is", null)
+    .order("ts", { ascending: false }).limit(20000);
+  if (!activeProject || activeProject.id !== titleId || +periodEl.value !== days) return; // switched while loading
 
-  const fmt = (d) => d.toLocaleDateString([], { month: "short", day: "numeric" });
-  renderBars("chartActive", days.map((d) => ({ label: fmt(d), value: activeBy[dayKey(d)].size })), "active");
-  renderBars("chartNew", days.map((d) => ({ label: fmt(d), value: newBy[dayKey(d)] })), "new");
+  const seen = (ev || []).map((e) => [e.player_id, new Date(e.ts).getTime()]);
+  fullPlayerCache.forEach((p) => { if (p.last_seen) seen.push([p.id, new Date(p.last_seen).getTime()]); });
+  const unique = (from, to) => new Set(seen.filter(([, t]) => t >= from && t < to).map(([id]) => id)).size;
+  const cur = unique(now - days * DAY, Infinity), prev = unique(now - 2 * days * DAY, now - days * DAY);
+  document.getElementById("uuLabel").innerText = periodEl.selectedOptions[0].text;
+  document.getElementById("uuAmount").innerText = cur;
+  document.getElementById("uuChange").innerText = prev ? `${cur > prev ? "+" : ""}${Math.round(((cur - prev) / prev) * 100)}%` : "NA";
+  document.getElementById("uu30").innerText = unique(now - 30 * DAY, Infinity);
+  document.getElementById("uu1").innerText = unique(now - DAY, Infinity);
 
-  // Day-1 retention: of players who joined on days 1-13 of the window,
-  // how many sent anything the next calendar day.
+  // One bar per hour for the last day, otherwise one per calendar day.
+  const starts = [], hourly = days === 1, n = hourly ? 24 : days;
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date();
+    if (hourly) { d.setMinutes(0, 0, 0); d.setHours(d.getHours() - i); } else { d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); }
+    starts.push(d);
+  }
+  const label = (d) => hourly ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString([], { month: "short", day: "numeric" });
+  const end = (i) => i + 1 < starts.length ? starts[i + 1].getTime() : Infinity;
+  const joined = fullPlayerCache.filter((p) => p.created_at).map((p) => new Date(p.created_at).getTime());
+  renderBars("chartActive", starts.map((d, i) => ({ label: label(d), value: unique(d.getTime(), end(i)) })), "active");
+  renderBars("chartNew", starts.map((d, i) => ({ label: label(d), value: joined.filter((t) => t >= d.getTime() && t < end(i)).length })), "new");
+
+  // Day-1 retention: of players who joined in the last 14 days (not today),
+  // how many sent an event on the next calendar day.
+  const seenOn = {};
+  (ev || []).forEach((e) => (seenOn[e.player_id] = seenOn[e.player_id] || new Set()).add(dayKey(e.ts)));
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const from = new Date(today); from.setDate(from.getDate() - 13);
   let cohort = 0, back = 0;
   fullPlayerCache.forEach((p) => {
     if (!p.created_at) return;
     const c = new Date(p.created_at); c.setHours(0, 0, 0, 0);
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    if (c < start || c >= today) return;
+    if (c < from || c >= today) return;
     cohort++;
-    const next = new Date(c); next.setDate(c.getDate() + 1);
-    if (seenOn[p.id] && seenOn[p.id].has(dayKey(next))) back++;
+    c.setDate(c.getDate() + 1);
+    if (seenOn[p.id] && seenOn[p.id].has(dayKey(c))) back++;
   });
   document.getElementById("retentionLine").innerText = cohort >= 5
-    ? `Day-1 retention ${Math.round((back / cohort) * 100)}% (${back} of ${cohort} new players came back the next day)`
-    : "Day-1 retention shows up once 5 players have joined";
+    ? `Day-1 retention: ${Math.round((back / cohort) * 100)}% (${back} of ${cohort} new players came back the next day)` : "";
 }
 function renderBars(elId, pts, unit) {
   const el = document.getElementById(elId);
   const max = Math.max(...pts.map((p) => p.value));
-  if (!max) { el.innerHTML = `<div class="flex items-end" style="height:118px; border-bottom:1px solid var(--text);"><p class="text-xs pb-3" style="color: var(--text-faint);">Nothing recorded in the last 14 days.</p></div>`; return; }
+  if (!max) { el.innerHTML = `<div class="flex items-end" style="height:118px; border-bottom:1px solid var(--hairline);"><p class="pb-3" style="color: var(--text-faint);">Nothing recorded in this period.</p></div>`; return; }
   const W = 560, H = 150, L = 30, B = 22, T = 8;
   const plotH = H - B - T, step = (W - L) / pts.length, bw = step - 3;
-  const niceMax = max <= 4 ? max : Math.ceil(max / 2) * 2;
+  const niceMax = max === 1 ? 1 : Math.ceil(max / 2) * 2;
   const y = (v) => T + plotH - (v / niceMax) * plotH;
   let g = `<line class="grid" x1="${L}" x2="${W}" y1="${y(niceMax)}" y2="${y(niceMax)}"/>`;
   if (niceMax > 1) g += `<line class="grid" x1="${L}" x2="${W}" y1="${y(niceMax / 2)}" y2="${y(niceMax / 2)}"/>`;
@@ -2610,7 +2651,7 @@ function renderBars(elId, pts, unit) {
     const x = L + i * step + 1.5, top = y(p.value);
     g += `<rect class="bar" data-i="${i}" x="${x}" y="${top}" width="${bw}" height="${Math.max(0, T + plotH - top)}"/>`;
     hits += `<rect class="hit" data-i="${i}" x="${L + i * step}" y="${T}" width="${step}" height="${plotH}" fill="transparent"/>`;
-    if (i === 0 || i === pts.length - 1 || i === 7) g += `<text class="axis" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${p.label}</text>`;
+    if (i === 0 || i === pts.length - 1 || i === pts.length >> 1) g += `<text class="axis" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${p.label}</text>`;
   });
   g += `<line class="base" x1="${L}" x2="${W}" y1="${T + plotH}" y2="${T + plotH}"/>` + hits;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${pts.map((p) => p.label + ": " + p.value).join(", ")}">${g}</svg><div class="chart-tip"></div>`;
@@ -2814,7 +2855,7 @@ function renderSegmentDetail(box, s, members) {
   };
 }
 function exportSegmentCsv(s, members) {
-  const rows = [["id", "name", "role", "last_seen", "created_at", "tags"]].concat(members.map((p) => [p.id, p.name, p.role, p.last_seen || "", p.created_at || "", (p.tags || []).join("|")]));
+  const rows = [["sss_id", "id", "name", "role", "last_seen", "created_at", "tags"]].concat(members.map((p) => [sssId(p.id), p.id, p.name, p.role, p.last_seen || "", p.created_at || "", (p.tags || []).join("|")]));
   const blob = new Blob([rows.map((r) => r.map(csvEscape).join(",")).join("\n")], { type: "text/csv" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${slug(s.name) || "segment"}.csv`; a.click();
 }
