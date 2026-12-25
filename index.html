@@ -1258,16 +1258,17 @@ function closeModal(id) { const el = document.getElementById(id); if (el) el.cla
 // The Title ID is projects.id. New titles get a short one (e.g. 13E0B5).
 // Titles made before that have a long "proj_..." id, which their players,
 // currencies and game builds all point at, so it stays the working id and
-// only its first six characters are shown.
+// it can have a short title_id that the game's calls accept as well.
 function newTitleId() {
   return [...crypto.getRandomValues(new Uint8Array(3))].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 const isShortId = (id) => /^[0-9A-F]{5,6}$/.test(id);
-const titleCode = (p) => isShortId(p.id) ? p.id : p.id.replace(/^proj_/, "").slice(0, 6).toUpperCase();
+const shortIdOf = (p) => p.title_id || (isShortId(p.id) ? p.id : null);   // what the game can use instead of the long id
+const titleCode = (p) => p.title_id ? p.title_id : isShortId(p.id) ? p.id : p.id.replace(/^proj_/, "").slice(0, 6).toUpperCase();
 async function copyTitleId(p) {
-  try { await navigator.clipboard.writeText(p.id); }
+  try { await navigator.clipboard.writeText(shortIdOf(p) || p.id); }
   catch { showToast("Couldn't copy. Open Title settings > API keys and copy it there.", true); return; }
-  showToast(isShortId(p.id) ? `Copied ${p.id}` : "Copied the full ID. This older title needs all of it in the game.");
+  showToast(shortIdOf(p) ? `Copied ${shortIdOf(p)}` : "Copied the full ID. This older title needs all of it in the game.");
 }
 
 // A four-fold pattern drawn from the id, so each title has its own icon.
@@ -1377,9 +1378,11 @@ function openTitleKeys() { switchTab("projectsettings"); renderHeadTabs("project
 function selectProject(proj) {
   activeProject = proj;
   document.getElementById("studioPage").classList.add("hidden");
-  document.getElementById("overviewProjId").value = proj.id;
+  document.getElementById("overviewProjId").value = shortIdOf(proj) || proj.id;
   document.getElementById("oldIdNote").classList.toggle("hidden", isShortId(proj.id));
-  document.getElementById("oldIdNote").innerText = `The console shows this as ${titleCode(proj)}. This title was made before short IDs, so the game still needs the full one above.`;
+  document.getElementById("oldIdNote").innerText = proj.title_id
+    ? `Use this one in your game. Older builds that use ${proj.id} keep working.`
+    : `The console shows this as ${titleCode(proj)}. This title was made before short IDs, so the game still needs the full one above.`;
   const hasKey = !!proj.api_key_hash;
   document.getElementById("needsKeyNote").classList.toggle("hidden", hasKey);
   document.getElementById("apiKeyNotGenerated").classList.toggle("hidden", hasKey);
