@@ -777,7 +777,7 @@
 
       <!-- DROP TABLES -->
       <div id="tab-droptables" class="tab-content hidden max-w-5xl mx-auto rise">
-        <p class="lede">Loot boxes, daily chests, end-of-round rewards. Each line has a weight; its chance is its weight divided by the total. A line can point at another table, so a "rare" roll can open a whole second table. Your game rolls with <code>RollDropTable</code>, and the server picks, so players can't reroll on their side.</p>
+        <p class="lede">Loot boxes, daily chests, end-of-round rewards. Each line has a weight; its chance is its weight divided by the total. A line can point at another table, so a "rare" roll can open a whole second table. Your game calls <code>roll_drop_table</code>, and the server picks, so players can't reroll on their side.</p>
         <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
           <div class="lg:col-span-2 panel p-6 h-fit">
             <h3 class="uppercase text-[10px] tracking-widest mb-5" style="color: var(--text-faint);" id="dtFormTitle">New drop table</h3>
@@ -788,6 +788,17 @@
             </div>
             <div id="dtRows"></div>
             <button onclick="addDropRow()" class="add-strip mb-5">+ Add outcome</button>
+            <label class="block text-xs mb-1" for="dtPrice">Price per roll (0 = free)</label>
+            <div class="flex gap-2 mb-3">
+              <input id="dtPrice" type="number" min="0" step="1" value="0" class="w-2/5 p-2.5 input-field text-sm">
+              <select id="dtCurrency" aria-label="Currency for the price" class="flex-1 p-2.5 input-field text-sm"></select>
+            </div>
+            <label class="block text-xs mb-1" for="dtCooldown">Wait between rolls, per player</label>
+            <div class="flex gap-2 mb-2">
+              <input id="dtCooldown" type="number" min="0" step="1" value="1" class="w-2/5 p-2.5 input-field text-sm">
+              <select id="dtCooldownUnit" aria-label="Unit" class="flex-1 p-2.5 input-field text-sm"><option value="1">seconds</option><option value="60">minutes</option><option value="3600">hours</option><option value="86400" selected>days</option></select>
+            </div>
+            <p class="text-xs mb-5" style="color: var(--text-dim);">The server enforces both. A free table must have a wait, or players could roll it forever.</p>
             <div class="flex gap-2">
               <button onclick="submitDropTable()" class="btn-accent py-3 flex-1 text-sm">Save table</button>
               <button onclick="resetDropForm()" id="dtCancelBtn" class="btn-ghost py-3 px-4 text-sm font-semibold hidden">Cancel</button>
@@ -3188,7 +3199,7 @@ async function loadDropTables() {
   const { data, error } = await client.from("drop_tables").select("*").eq("project_id", activeProject.id).order("created_at");
   if (error) { migrationMissing(error); return; }
   dropTablesArray = data || [];
-  if (!document.getElementById("dtEditId").value && !document.querySelector("#dtRows .rule-row")) { addDropRow(); addDropRow("nothing"); }
+  if (!document.getElementById("dtEditId").value && !document.querySelector("#dtRows .rule-row")) { fillDropLimits(null); addDropRow(); addDropRow("nothing"); }
   renderDropTables();
 }
 function dropRowHtml(e) {
@@ -3225,11 +3236,23 @@ function previewDropOdds() {
   const el = document.getElementById("dtOddsPreview");
   if (el) el.innerHTML = total ? `<p class="text-[11px] font-mono" style="color: var(--text-faint);">total weight ${total} · ${rows.map((e) => ((e.weight / total) * 100).toFixed(e.weight / total < 0.1 ? 1 : 0) + "%").join(" / ")}</p>` : "";
 }
+function fillDropLimits(t) {
+  const secs = t ? t.cooldown_seconds : 86400, unit = [86400, 3600, 60].find((u) => secs && secs % u === 0) || 1;
+  document.getElementById("dtPrice").value = t ? t.roll_price : 0;
+  document.getElementById("dtCurrency").innerHTML = optCurrencies(t && t.roll_currency_id);
+  document.getElementById("dtCooldown").value = secs / unit;
+  document.getElementById("dtCooldownUnit").value = unit;
+}
+function describeLimits(t) {
+  const s = t.cooldown_seconds, [u, n] = [[86400, "day"], [3600, "hour"], [60, "minute"], [1, "second"]].find(([x]) => s && s % x === 0) || [1, "second"], k = s / u;
+  return `${t.roll_price ? `${t.roll_price} ${curName(t.roll_currency_id)} per roll` : "Free"}, ${s ? `one roll every ${k === 1 ? n : `${k} ${n}s`}` : "no wait"}`;
+}
 function addDropRow(kind) { const cur = readDropRows(); cur.push({ kind: kind || "cosmetic", weight: kind === "nothing" ? 50 : 10 }); renderDropRows(cur); }
 function resetDropForm() {
   document.getElementById("dtFormTitle").innerText = "New drop table";
   ["dtEditId", "dtKey", "dtName"].forEach((id) => (document.getElementById(id).value = ""));
   document.getElementById("dtCancelBtn").classList.add("hidden");
+  fillDropLimits(null);
   renderDropRows([]); addDropRow(); addDropRow("nothing");
 }
 function editDropTable(t) {
@@ -3238,6 +3261,7 @@ function editDropTable(t) {
   document.getElementById("dtKey").value = t.table_id;
   document.getElementById("dtName").value = t.name;
   document.getElementById("dtCancelBtn").classList.remove("hidden");
+  fillDropLimits(t);
   renderDropRows(t.entries || []);
   document.getElementById("mainContent").scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -3249,7 +3273,12 @@ async function submitDropTable() {
   if (!table_id || !name) { showToast("A table needs an id and a name.", true); return; }
   if (!entries.length) { showToast("Add at least one outcome with a weight.", true); return; }
   if (entries.some((e) => (e.kind === "cosmetic" || e.kind === "table" || e.kind === "currency") && !e.ref) || entries.some((e) => e.kind === "currency" && !e.amount)) { showToast("Every outcome needs something to give.", true); return; }
-  const row = { project_id: activeProject.id, table_id, name, entries };
+  const roll_price = Number(document.getElementById("dtPrice").value), roll_currency_id = roll_price ? document.getElementById("dtCurrency").value : null;
+  const cooldown_seconds = Number(document.getElementById("dtCooldown").value) * Number(document.getElementById("dtCooldownUnit").value);
+  if (!Number.isInteger(roll_price) || roll_price < 0 || (roll_price && !roll_currency_id)) { showToast("Set a whole-number price and a currency, or 0 for free.", true); return; }
+  if (!Number.isInteger(cooldown_seconds) || cooldown_seconds < 0 || cooldown_seconds > 2592000) { showToast("The wait can be up to 30 days.", true); return; }
+  if (!roll_price && !cooldown_seconds) { showToast("A free table needs a wait between rolls.", true); return; }
+  const row = { project_id: activeProject.id, table_id, name, entries, roll_price, roll_currency_id, cooldown_seconds };
   const { error } = id ? await client.from("drop_tables").update(row).eq("id", id) : await client.from("drop_tables").insert([row]);
   if (error) { if (!migrationMissing(error)) showToast(/duplicate/.test(error.message) ? "That table_id is already used." : "Couldn't save.", true); return; }
   await logAudit(id ? "update_drop_table" : "create_drop_table", { table_id });
@@ -3280,7 +3309,8 @@ function renderDropTables() {
     const el = document.createElement("section");
     el.className = "mb-8";
     el.innerHTML = `
-      <h3 class="sec-h" style="font-size:19px">${escapeHtml(t.name)}<span class="aside font-mono">${escapeHtml(t.table_id)}</span></h3>
+      <h3 class="sec-h" style="font-size:19px">${escapeHtml(t.name)} <span class="aside font-mono" style="font-size:12px; color: var(--text-dim); margin-left:6px">${escapeHtml(t.table_id)}</span></h3>
+      <p class="text-xs mb-1" style="color: var(--text-dim);">${escapeHtml(describeLimits(t))}</p>
       ${entries.map((e) => {
         const p = e.weight / total;
         return `<div class="row" style="grid-template-columns: 1fr 120px 52px; padding: 8px 0;">
